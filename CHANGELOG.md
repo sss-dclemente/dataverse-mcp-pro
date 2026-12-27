@@ -33,9 +33,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `explain_flow_failure`: status codes match as whole numbers, not inside GUIDs.
 - `flow_governance_report`: dropped a `statuscode` fallback that read Activated as suspended.
 - Suspended flows show as `suspended`, not `2`, in `document_flow` and `explain_flow_failure`.
+- `analyze_flow_runs` and `get_flow_runs` accept the run status `Success`, which Microsoft
+  documents, as well as `Succeeded`.
+- `get_failed_async_jobs` windows on `completedon`, so an older job that failed recently is
+  no longer missed.
+
+### Added
+
+- `what_runs_on_table`: `allTableSteps`, custom plug-in steps registered with no table.
+- `get_org_automation_settings`: `flowRunHistory`, from `flowruntimetoliveinseconds`. A value
+  of 0 means run history is off and flow-run tools find nothing new.
 
 ### Removed
 
+- `batchGet` from the internal client; no tool used it.
 - `get_failed_async_jobs`: the `retryable` field. Failed and canceled jobs are Completed, and
   Dataverse resumes only Suspended jobs, so `true` was never right.
 

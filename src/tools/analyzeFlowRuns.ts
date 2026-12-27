@@ -154,7 +154,8 @@ function accumulate(rows: RawFlowRun[]): Map<string, FlowAccumulator> {
 
     const status = row.status ?? "unknown";
     flow.runs += 1;
-    if (status === "Succeeded") flow.succeeded += 1;
+    // Microsoft's flowrun page documents "Success"; accept both spellings.
+    if (status === "Succeeded" || status === "Success") flow.succeeded += 1;
     else if (status === "Failed") flow.failed += 1;
     else if (status === "Cancelled") flow.cancelled += 1;
     else flow.otherStatuses += 1;

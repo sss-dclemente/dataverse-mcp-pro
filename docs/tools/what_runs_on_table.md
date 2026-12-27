@@ -8,6 +8,10 @@ cloud-flow definitions are scanned with a cap of 500.
 
 - **Plug-in steps** (`SdkMessageProcessingStep`) — with message, stage, mode,
   rank and filtering attributes, sorted by pipeline stage then rank.
+- **All-table steps** (`allTableSteps`) — custom plug-in steps registered with no
+  table, so they also run here. Only messages that act on a row (Create, Update,
+  Delete, Associate, Retrieve and similar). Hidden steps and `Microsoft.*` types
+  are left out, and `sectionNotes` says how many. Capped at 500.
 - **Cloud flows** (solution-aware, activated) — the flow definitions
   (`workflow.clientdata`) are scanned for the table as a **trigger** entity
   (`subscriptionRequest/entityname`) or in Dataverse **actions**
@@ -83,11 +87,13 @@ Part of the free, open-source tool set — no license key required.
   "businessRules": [
     { "id": "44444444-0000-0000-0000-000000000001", "name": "Require main phone" }
   ],
+  "allTableSteps": [],
   "summary": {
     "pluginSteps": 2,
     "cloudFlows": 2,
     "classicWorkflows": 1,
     "businessRules": 1,
+    "allTableSteps": 0,
     "total": 6
   }
 }
@@ -102,7 +108,9 @@ Notes on the shape:
   substring scan still suggests it references the table.
 - Up to 500 activated cloud-flow definitions are scanned; when that cap is
   hit the response carries `"flowsScanTruncated": true`.
-- The four sections are failure-isolated: if one query fails (other than a
+- `summary.total` counts automation registered on this table only;
+  `summary.allTableSteps` is separate.
+- The sections are failure-isolated: if one query fails (other than a
   privilege error), the response carries a `sectionNotes` array describing the
   skipped section and the other sections are still returned.
 - When nothing is found at all, the response includes

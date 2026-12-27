@@ -45,10 +45,10 @@ privileges, or whether the org is reachable.
 
 ### 2. `get_org_automation_settings` — no arguments
 
-Reads the plug-in trace log setting (off / exception / all) and the auditing
-configuration.
+Reads the plug-in trace log setting (off / exception / all), the auditing
+configuration and cloud-flow run history retention.
 
-**Done:** you know whether traces are on.
+**Done:** you know whether traces and flow-run history are on.
 
 **This step decides whether steps in Playbook B are worth running.** On
 `sss-prod` the trace log was **off** and auditing **disabled**. With traces off,
@@ -59,13 +59,13 @@ switch. Say so out loud on the call before someone concludes the diagnostics
 
 ### 3. `what_runs_on_table` — `{ "table": "<logical name>" }`
 
-The headline tool. Four sections in one view: plug-in steps (message, stage,
-mode, rank), solution-aware cloud flows that trigger on or write to the table,
+The headline tool. Five sections in one view: plug-in steps (message, stage,
+mode, rank), custom steps registered for all tables, solution-aware cloud flows that trigger on or write to the table,
 classic workflows, and business rules.
 
 Takes the **logical name** (`account`, `contoso_order`), not the display name.
 
-**Done:** four sections, and you can name what fires on write.
+**Done:** five sections, and you can name what fires on write.
 
 **Caps, and say them:**
 
@@ -322,7 +322,7 @@ The most common misreading on a live call: an empty result is not a failure.
 | --- | --- |
 | `count: 0` + a hint | The window is genuinely empty, or a switch is off. Read the hint. |
 | Trace tools empty | Check `get_org_automation_settings` first. |
-| Flow tools empty | Run history covers solution-aware flows only. |
+| Flow tools empty | Check `flowRunHistory` in `get_org_automation_settings`. Run history covers solution-aware flows only. |
 | `truncated` / `flowsScanTruncated` | You are looking at a **partial** answer. Narrow the window before quoting numbers. |
 
 Every tool returns a structured error envelope — `{ error, hint, docsUrl }` —

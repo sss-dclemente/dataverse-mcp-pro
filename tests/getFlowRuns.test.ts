@@ -150,7 +150,7 @@ describe("happy path with flowName resolution", () => {
     const parts = (runsOptions.filter ?? "").split(" and ");
     expect(parts).toEqual([
       "starttime ge 2026-07-09T12:00:00.000Z",
-      "status eq 'Succeeded'",
+      "(status eq 'Succeeded' or status eq 'Success')",
       "(_workflow_value eq aaaaaaaa-1111-4111-8111-111111111111 or " +
         "_workflow_value eq bbbbbbbb-2222-4222-8222-222222222222)",
     ]);

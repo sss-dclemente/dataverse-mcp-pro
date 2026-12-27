@@ -17,6 +17,15 @@ const MESSAGE_FILTER_TOP = 200;
 // Keep OData $filter clauses well below URL-length limits when expanding
 // filter ids into `_sdkmessagefilterid_value eq guid or ...` chains.
 const FILTER_ID_CHUNK_SIZE = 25;
+// Steps with no message filter fire for every table. Limited to messages that act
+// on a row, so global custom APIs and org-level messages stay out.
+const ALL_TABLE_STEP_TOP = 500;
+const ROW_MESSAGES = [
+  "Create", "CreateMultiple", "Update", "UpdateMultiple", "Upsert", "UpsertMultiple",
+  "Delete", "DeleteMultiple", "Assign", "SetState", "SetStateDynamicEntity", "Merge",
+  "Associate", "Disassociate", "GrantAccess", "ModifyAccess", "RevokeAccess",
+  "Retrieve", "RetrieveMultiple",
+];
 // Cloud flows are scanned client-side (clientdata is opaque to OData filters),
 // so the definition list is capped and a truncation flag reported.
 const FLOW_SCAN_TOP = 500;
@@ -49,6 +58,8 @@ interface RawStep {
   mode: number;
   rank: number;
   filteringattributes?: string | null;
+  /** Managed property, selected only for all-table steps. */
+  ishidden?: { Value?: boolean } | null;
   sdkmessageid?: { name?: string | null } | null;
   plugintypeid?: { typename?: string | null } | null;
 }
@@ -101,6 +112,14 @@ function toStepInfo(raw: RawStep): PluginStepInfo {
     filteringAttributes:
       filtering !== null && filtering.trim() !== "" ? filtering : null,
   };
+}
+
+/** Microsoft platform step: hidden, or implemented in a Microsoft.* type. */
+function isPlatformStep(raw: RawStep): boolean {
+  return (
+    raw.ishidden?.Value === true ||
+    (raw.plugintypeid?.typename ?? "").startsWith("Microsoft.")
+  );
 }
 
 // --- Cloud-flow clientdata scan --------------------------------------------
@@ -370,11 +389,39 @@ export async function whatRunsOnTable(
     sectionNotes.push(`Business rules could not be scanned: ${errText(err)}`);
   }
 
+  let allTableSteps: PluginStepInfo[] = [];
+  try {
+    const messages = ROW_MESSAGES.map((m) => `sdkmessageid/name eq '${m}'`).join(" or ");
+    const res = await client.get<ListResponse<RawStep>>("sdkmessageprocessingsteps", {
+      select: [...STEP_SELECT, "ishidden"],
+      filter: `statecode eq 0 and _sdkmessagefilterid_value eq null and (${messages})`,
+      expand: STEP_EXPAND,
+      top: ALL_TABLE_STEP_TOP,
+    });
+    const custom = res.value.filter((s) => !isPlatformStep(s));
+    custom.sort((a, b) => a.stage - b.stage || a.rank - b.rank);
+    allTableSteps = custom.map(toStepInfo);
+    const omitted = res.value.length - custom.length;
+    if (omitted > 0) {
+      sectionNotes.push(`${omitted} hidden or Microsoft platform all-table step(s) left out.`);
+    }
+    if (res.value.length === ALL_TABLE_STEP_TOP) {
+      sectionNotes.push(
+        `All-table steps capped at ${ALL_TABLE_STEP_TOP}; more may run on this table.`,
+      );
+    }
+  } catch (err) {
+    sectionNotes.push(`All-table plug-in steps could not be scanned: ${errText(err)}`);
+  }
+
+  // total covers automation registered on this table; all-table steps are
+  // counted apart so a mistyped table name still gets the hint.
   const summary = {
     pluginSteps: pluginSteps.length,
     cloudFlows: cloudFlows.length,
     classicWorkflows: classicWorkflows.length,
     businessRules: businessRules.length,
+    allTableSteps: allTableSteps.length,
     total:
       pluginSteps.length +
       cloudFlows.length +
@@ -388,6 +435,7 @@ export async function whatRunsOnTable(
     cloudFlows,
     classicWorkflows,
     businessRules,
+    allTableSteps,
     summary,
     ...(flowsScanTruncated ? { flowsScanTruncated: true } : {}),
     ...(sectionNotes.length > 0 ? { sectionNotes } : {}),
@@ -404,7 +452,8 @@ export const whatRunsOnTableTool = defineTool({
   description:
     "Go-live headline: what actually runs when this table is written. Maps the " +
     "active automation registered on one Dataverse table in a single view: " +
-    "plug-in steps (with message, stage, mode and rank), solution-aware cloud " +
+    "plug-in steps (with message, stage, mode and rank), custom steps registered " +
+    "for all tables (allTableSteps), solution-aware cloud " +
     "flows that trigger on or act against the table, classic workflows and " +
     "business rules. One table, not a whole-environment graph; cloud-flow " +
     "definitions are scanned to a cap of 500 and flowsScanTruncated is set when " +

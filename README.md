@@ -51,8 +51,8 @@ reason about *why* something failed instead of drowning in the response. Known f
 (missing privilege, feature disabled in the org, empty result) come back as a specific hint
 rather than a bare error.
 
-Everything is **read-only**: the Dataverse client exposes only reads (`GET`, and `$batch`
-batches whose sub-requests are all `GET`), so there is no code path that creates, updates or
+Everything is **read-only**: the Dataverse client sends only `GET` requests to the
+Web API, so there is no code path that creates, updates or
 deletes anything in your org.
 
 ## For consultants
