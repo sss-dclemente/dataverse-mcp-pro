@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   solution history and row counts. No admin API.
 
 The three are ported from `sss-pptb` or built on it, send only `GET` requests, and
-have not yet run against a live org from this server.
+have run against one live org.
 
 ## [0.4.0] - 2026-12-27
 

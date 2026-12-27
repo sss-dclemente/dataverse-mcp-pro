@@ -92,18 +92,25 @@ describe("failure modes", () => {
     expect(result).toMatchObject({ error: "missing privilege", hint: expect.stringContaining("Security Role") });
   });
 
-  it("flags an expanded collection that Dataverse paged", async () => {
+  // Dataverse puts @odata.nextLink on every expanded collection, complete or
+  // empty (seen on a live org); the fixture does the same.
+  it("does not call a complete expanded collection truncated", async () => {
+    const result = await run();
+    for (const section of ["systemAdministrators", "broadRoles", "disabledUsersWithAccess", "directShares"]) {
+      expect(result[section]).not.toHaveProperty("truncated");
+    }
+    expect(result.notes.join()).not.toContain("lower bounds");
+  });
+
+  it("flags an expanded collection that reached the 5000-row limit", async () => {
+    const users = Array.from({ length: 5000 }, (_, i) => ({ systemuserid: `u${i}`, fullname: `U${i}` }));
     const result = await run([
       {
         match: "roles?$select=roleid,name&",
-        body: {
-          value: [
-            { roleid: "r", systemuserroles_association: [], "systemuserroles_association@odata.nextLink": "x" },
-          ],
-        },
+        body: { value: [{ roleid: "r", systemuserroles_association: users }] },
       },
     ]);
-    expect(result.systemAdministrators.truncated).toBe(true);
+    expect(result.systemAdministrators).toMatchObject({ count: 5000, truncated: true });
     expect(result.notes.join()).toContain("lower bounds");
   });
 });

@@ -118,6 +118,7 @@
         {
           "roleid": "000000d9-0000-0000-0000-000000000000",
           "name": "System Administrator",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
           "systemuserroles_association": [
             {
               "systemuserid": "000000a1-0000-0000-0000-000000000000",
@@ -134,6 +135,7 @@
               "applicationid": "00000aaa-0000-0000-0000-000000000000"
             }
           ],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
           "teamroles_association": [
             {
               "teamid": "000000c1-0000-0000-0000-000000000000",
@@ -144,6 +146,7 @@
         {
           "roleid": "000000da-0000-0000-0000-000000000000",
           "name": "System Administrator",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
           "systemuserroles_association": [
             {
               "systemuserid": "000000a3-0000-0000-0000-000000000000",
@@ -153,6 +156,7 @@
               "applicationid": null
             }
           ],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
           "teamroles_association": []
         }
       ]
@@ -166,6 +170,7 @@
           "roleid": "000000d1-0000-0000-0000-000000000000",
           "name": "Purger",
           "_parentrootroleid_value": "000000d1-0000-0000-0000-000000000000",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
           "systemuserroles_association": [
             {
               "systemuserid": "000000a3-0000-0000-0000-000000000000",
@@ -175,12 +180,14 @@
               "applicationid": null
             }
           ],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
           "teamroles_association": []
         },
         {
           "roleid": "000000d2-0000-0000-0000-000000000000",
           "name": "Purger",
           "_parentrootroleid_value": "000000d1-0000-0000-0000-000000000000",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
           "systemuserroles_association": [
             {
               "systemuserid": "000000a2-0000-0000-0000-000000000000",
@@ -190,13 +197,16 @@
               "applicationid": null
             }
           ],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
           "teamroles_association": []
         },
         {
           "roleid": "000000d3-0000-0000-0000-000000000000",
           "name": "Exporter",
           "_parentrootroleid_value": "000000d3-0000-0000-0000-000000000000",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
           "systemuserroles_association": [],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
           "teamroles_association": [
             {
               "teamid": "000000c2-0000-0000-0000-000000000000",
@@ -251,6 +261,7 @@
         {
           "teamid": "000000c1-0000-0000-0000-000000000000",
           "name": "Admins",
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
           "teammembership_association": [
             {
               "systemuserid": "000000a1-0000-0000-0000-000000000000",
@@ -278,6 +289,7 @@
         {
           "teamid": "000000c2-0000-0000-0000-000000000000",
           "name": "Sales",
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
           "teammembership_association": [
             {
               "systemuserid": "000000a1-0000-0000-0000-000000000000",
@@ -306,6 +318,7 @@
           "systemuserid": "000000a3-0000-0000-0000-000000000000",
           "fullname": "Old",
           "domainname": "old@contoso.com",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
           "systemuserroles_association": [
             {
               "name": "System Administrator"
@@ -314,6 +327,7 @@
               "name": "Purger"
             }
           ],
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
           "teammembership_association": [
             {
               "name": "Root",
@@ -324,7 +338,9 @@
         {
           "systemuserid": "000000a5-0000-0000-0000-000000000000",
           "fullname": "Team Only",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
           "systemuserroles_association": [],
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
           "teammembership_association": [
             {
               "name": "Sales",
@@ -335,7 +351,9 @@
         {
           "systemuserid": "000000a6-0000-0000-0000-000000000000",
           "fullname": "Clean",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
           "systemuserroles_association": [],
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
           "teammembership_association": [
             {
               "name": "Root",

@@ -21,6 +21,7 @@ const SWEEP_BUDGET_MS = 60_000;
 // Held back from the share read so the top principals still get their names.
 const NAME_LOOKUP_RESERVE_MS = 5_000;
 const MAX_ROWS = 5000;
+const EXPAND_LIMIT = 5000;
 const MAX_LISTED = 100;
 const MAX_TOP_SHARES = 20;
 const GLOBAL_DEPTH_MASK = 8;
@@ -78,9 +79,12 @@ function capped<T>(items: T[]): { count: number; items: T[]; listTruncated?: tru
   };
 }
 
-/** Dataverse can page an expanded collection too; those extra rows are not followed. */
+/**
+ * An expanded collection stops at 5000 rows. Its `@odata.nextLink` says nothing:
+ * Dataverse returns one on complete and empty collections too.
+ */
 function expandTruncated(row: Row, property: string): boolean {
-  return typeof row[`${property}@odata.nextLink`] === "string";
+  return expanded(row, property).length >= EXPAND_LIMIT;
 }
 
 /** Users holding any of these role rows, directly or through a team. */
