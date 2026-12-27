@@ -10,15 +10,11 @@ const skills = {
   "dataverse-ai-agent-readiness-audit": read("dataverse-ai-agent-readiness-audit"),
 };
 
-// Not registered on main yet. Remove each name when its tool lands.
-const PENDING = new Set(["find_unused_d365_apps", "audit_roles_and_sharing", "check_user_access"]);
-
 test.each(Object.entries(skills))("every call in %s matches a registered tool", (_, skill) => {
   const calls = [...skill.matchAll(/^\| \d+ \| `(\w+)` \| `(\{.*?\})` \|/gm)];
   expect(calls).toHaveLength(6);
   for (const [, name, args] of calls) {
     const tool = tools.find((t) => t.name === name);
-    if (!tool && PENDING.has(name!)) continue;
     expect(tool, name).toBeDefined();
     const input = JSON.parse(args!) as Record<string, unknown>;
     expect(Object.keys(tool!.inputSchema.shape)).toEqual(
