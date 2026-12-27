@@ -1,0 +1,136 @@
+[
+  {
+    "match": "msdyn_solutionhistories?",
+    "body": {
+      "value": [
+        {
+          "msdyn_name": "Sales",
+          "msdyn_solutionversion": "1.2.0.0",
+          "msdyn_operation": 0,
+          "msdyn_suboperation": 2,
+          "msdyn_result": true,
+          "msdyn_ismanaged": true,
+          "msdyn_starttime": "2026-12-27T10:00:00Z",
+          "msdyn_endtime": "2026-12-27T10:05:00Z",
+          "msdyn_exceptionmessage": null
+        },
+        {
+          "msdyn_name": "Broken",
+          "msdyn_solutionversion": "1.2.0.0",
+          "msdyn_operation": 0,
+          "msdyn_suboperation": 1,
+          "msdyn_result": false,
+          "msdyn_ismanaged": true,
+          "msdyn_starttime": "2026-12-27T11:00:00Z",
+          "msdyn_endtime": "2026-12-27T11:01:00Z",
+          "msdyn_exceptionmessage": "missing dependency"
+        },
+        {
+          "msdyn_name": "Sales",
+          "msdyn_solutionversion": "1.2.0.0",
+          "msdyn_operation": 2,
+          "msdyn_suboperation": 0,
+          "msdyn_result": true,
+          "msdyn_ismanaged": true,
+          "msdyn_starttime": "2026-12-27T09:30:00Z",
+          "msdyn_endtime": "2026-12-27T09:31:00Z",
+          "msdyn_exceptionmessage": null
+        },
+        {
+          "msdyn_name": "Old",
+          "msdyn_solutionversion": "1.2.0.0",
+          "msdyn_operation": 0,
+          "msdyn_suboperation": 1,
+          "msdyn_result": true,
+          "msdyn_ismanaged": true,
+          "msdyn_starttime": "2026-11-01T00:00:00Z",
+          "msdyn_endtime": "2026-11-01T00:01:00Z",
+          "msdyn_exceptionmessage": null
+        }
+      ]
+    }
+  },
+  {
+    "match": "workflows?",
+    "body": {
+      "value": [
+        {
+          "workflowid": "f1",
+          "name": "Notify",
+          "category": 5,
+          "createdon": "2026-01-01T00:00:00Z",
+          "modifiedon": "2026-12-27T11:30:00Z",
+          "_modifiedby_value": "u1"
+        }
+      ]
+    }
+  },
+  {
+    "match": "sdkmessageprocessingsteps?",
+    "body": {
+      "value": [
+        {
+          "sdkmessageprocessingstepid": "s1",
+          "name": "Step",
+          "createdon": "2026-01-01T00:00:00Z",
+          "modifiedon": "2026-12-27T10:03:00Z",
+          "_modifiedby_value": "u2"
+        }
+      ]
+    }
+  },
+  {
+    "match": "roles?",
+    "body": {
+      "value": [
+        {
+          "roleid": "r1",
+          "name": "Auditor",
+          "createdon": "2026-12-27T09:00:00Z",
+          "modifiedon": "2026-12-27T09:00:00Z",
+          "_modifiedby_value": null
+        }
+      ]
+    }
+  },
+  {
+    "match": "EntityDefinitions?",
+    "body": {
+      "value": [
+        {
+          "MetadataId": "t1",
+          "LogicalName": "account",
+          "CreatedOn": "2020-01-01T00:00:00Z",
+          "ModifiedOn": "2026-01-01T00:00:00Z",
+          "Attributes": [
+            {
+              "MetadataId": "c1",
+              "LogicalName": "new_x",
+              "AttributeOf": null,
+              "CreatedOn": "2026-12-27T08:00:00Z",
+              "ModifiedOn": "2026-12-27T08:00:00Z"
+            },
+            {
+              "MetadataId": "c2",
+              "LogicalName": "new_xname",
+              "AttributeOf": "new_x",
+              "CreatedOn": "2026-12-27T08:00:00Z",
+              "ModifiedOn": "2026-12-27T08:00:00Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": "systemusers?",
+    "body": {
+      "value": [
+        {
+          "systemuserid": "u1",
+          "fullname": "Ana"
+        }
+      ]
+    }
+  }
+]

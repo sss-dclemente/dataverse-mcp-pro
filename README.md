@@ -4,7 +4,7 @@
 
 Diagnosing production problems in Dataverse / Dynamics 365 usually means firing up XrmToolBox, exporting plugin trace logs, and spelunking through raw exception blocks and `importexportxml` documents by hand: plugin failures buried in thousands of trace rows, async job graveyards in the admin center, cryptic solution import errors, Power Automate flows that fail silently, and performance mysteries with no obvious culprit — each in its own tool. This MCP server puts those diagnostics directly inside your AI assistant. Instead of raw Dataverse payloads, every tool returns structured, LLM-optimized JSON — trimmed, grouped, and annotated — so the assistant can reason about *why* something failed, not just show you that it did.
 
-It runs over stdio inside Claude Desktop, Claude Code, Grok, or any MCP host. There is no middleman: this process talks to the org Web API (v9.2) and Entra ID only. A cloud MCP host still sends tool JSON (including tool results) to the model vendor. All 26 tools are free and the source is MIT-licensed; contributions and issues are welcome.
+It runs over stdio inside Claude Desktop, Claude Code, Grok, or any MCP host. There is no middleman: this process talks to the org Web API (v9.2) and Entra ID only. A cloud MCP host still sends tool JSON (including tool results) to the model vendor. All 27 tools are free and the source is MIT-licensed; contributions and issues are welcome.
 
 ## What you can ask it
 
@@ -208,7 +208,7 @@ When the `CLIENT_ID` / `CLIENT_SECRET` / `TENANT_ID` trio is absent, the server 
 
 ## Tools
 
-All 26 tools are free and read-only. Each links to its own doc page with the full input table,
+All 27 tools are free and read-only. Each links to its own doc page with the full input table,
 an example call, example output, and the errors it knows how to explain.
 
 ### Plug-in and job diagnostics
@@ -218,6 +218,7 @@ an example call, example output, and the errors it knows how to explain.
 | [`get_org_automation_settings`](docs/tools/get_org_automation_settings.md) | Org-level switches the other tools depend on: plug-in trace logging level and auditing configuration, with actionable hints. |
 | [`get_plugin_traces`](docs/tools/get_plugin_traces.md) | Recent plug-in trace logs, defaulting to executions that threw an exception, with trimmed one-line summaries and excerpts. |
 | [`get_failed_async_jobs`](docs/tools/get_failed_async_jobs.md) | Failed/canceled async jobs over a time window, grouped by job name + error code so recurring failures stand out. |
+| [`what_changed`](docs/tools/what_changed.md) | Timeline of the last hours or days: solution imports and uninstalls, and components changed outside them, with who changed them. |
 | [`find_stuck_jobs`](docs/tools/find_stuck_jobs.md) | Async jobs stuck in waiting/in-progress beyond a threshold — the backlog complement to `get_failed_async_jobs` (postponed jobs excluded). |
 | [`check_step_config`](docs/tools/check_step_config.md) | Lints plug-in step registrations for misconfigurations: missing filtering attributes, sync steps on high-volume entities, rank collisions. |
 | [`explain_trace`](docs/tools/explain_trace.md) | Root-cause analysis of one failing plug-in execution: correlates the step registration, sibling traces and parsed exception. |
@@ -278,6 +279,7 @@ These caps are in the code today:
 | `list_agents` budget 60s | `list_agents` | Agents whose components were not read in time have `capabilities: null`. Channels and sharing are not covered. |
 | `check_solution_alm` budget 60s and 50000 rows per read | `check_solution_alm` | `notes` says which lists are lower bounds. Lists show 50 items. |
 | `environment_complexity` budget 60s and 20000 rows per read | `environment_complexity` | `notes` names each count that is a lower bound. Cloud flows are not split by table. |
+| `what_changed` last change only | `what_changed` | Dataverse keeps one modified date per component. Earlier changes, deletions, forms, canvas apps and role assignments are not shown. Solution history covers 180 days. |
 
 ## Security & privacy
 
