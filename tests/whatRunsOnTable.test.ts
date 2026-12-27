@@ -110,8 +110,8 @@ describe("what_runs_on_table input schema", () => {
     expect(result.table).toBe("account");
     expect(callArgs(get, 0)[1].filter).toBe("primaryobjecttypecode eq 'account'");
     // Classic-workflow and business-rule scopes use the normalized name too.
-    expect(callArgs(get, 2)[1].filter).toContain("primaryentity eq 'account'");
     expect(callArgs(get, 3)[1].filter).toContain("primaryentity eq 'account'");
+    expect(callArgs(get, 4)[1].filter).toContain("primaryentity eq 'account'");
   });
 });
 
@@ -121,6 +121,7 @@ describe("whatRunsOnTable happy path", () => {
     get
       .mockResolvedValueOnce(loadFixture("whatRunsOn.messageFilters.json"))
       .mockResolvedValueOnce(loadFixture("whatRunsOn.steps.json"))
+      .mockResolvedValueOnce({ EntitySetName: "accounts" })
       .mockResolvedValueOnce(loadFixture("whatRunsOn.flows.json"))
       .mockResolvedValueOnce(loadFixture("whatRunsOn.classicWorkflows.json"))
       .mockResolvedValueOnce(loadFixture("whatRunsOn.businessRules.json"));
@@ -129,7 +130,7 @@ describe("whatRunsOnTable happy path", () => {
       table: "account",
     })) as MapResult;
 
-    expect(get).toHaveBeenCalledTimes(6);
+    expect(get).toHaveBeenCalledTimes(7);
 
     // 1. Message filters for the table.
     const [filtersPath, filtersQuery] = callArgs(get, 0);
@@ -150,17 +151,17 @@ describe("whatRunsOnTable happy path", () => {
     expect(stepsQuery.expand).toContain("plugintypeid($select=typename)");
 
     // 3. Cloud-flow definitions (scanned client-side).
-    const [flowsPath, flowsQuery] = callArgs(get, 2);
+    const [flowsPath, flowsQuery] = callArgs(get, 3);
     expect(flowsPath).toBe("workflows");
     expect(flowsQuery.filter).toBe("category eq 5 and type eq 1 and statecode eq 1");
     expect(flowsQuery.select).toContain("clientdata");
     expect(flowsQuery.top).toBe(500);
 
     // 4 + 5. Classic workflows and business rules scoped by primaryentity.
-    expect(callArgs(get, 3)[1].filter).toBe(
+    expect(callArgs(get, 4)[1].filter).toBe(
       "category eq 0 and type eq 1 and statecode eq 1 and primaryentity eq 'account'",
     );
-    expect(callArgs(get, 4)[1].filter).toBe(
+    expect(callArgs(get, 5)[1].filter).toBe(
       "category eq 2 and type eq 1 and statecode eq 1 and primaryentity eq 'account'",
     );
 
@@ -224,8 +225,8 @@ describe("whatRunsOnTable happy path", () => {
       table: "widget",
     })) as MapResult;
 
-    // No filter ids -> no steps query; five queries total.
-    expect(get).toHaveBeenCalledTimes(5);
+    // No filter ids -> no steps query; six queries total.
+    expect(get).toHaveBeenCalledTimes(6);
     expect(result.pluginSteps).toEqual([]);
     expect(result.cloudFlows).toEqual([]);
     expect(result.classicWorkflows).toEqual([]);
@@ -246,6 +247,7 @@ describe("whatRunsOnTable happy path", () => {
     };
     get
       .mockResolvedValueOnce({ value: [] }) // message filters
+      .mockResolvedValueOnce({ EntitySetName: "accounts" }) // table metadata
       .mockResolvedValueOnce(manyFlows) // cloud flows
       .mockResolvedValueOnce({ value: [] }) // classic workflows
       .mockResolvedValueOnce({ value: [] }); // business rules
@@ -256,6 +258,49 @@ describe("whatRunsOnTable happy path", () => {
 
     expect(result.flowsScanTruncated).toBe(true);
     expect(result.cloudFlows).toEqual([]);
+  });
+});
+
+describe("whatRunsOnTable entity set name", () => {
+  const flows = {
+    value: [
+      {
+        workflowid: "f1",
+        name: "Staff cleanup",
+        clientdata: JSON.stringify({
+          properties: {
+            definition: {
+              actions: { List: { inputs: { parameters: { entityName: "contoso_staffset" } } } },
+            },
+          },
+        }),
+      },
+    ],
+  };
+
+  it("matches flow actions on the EntitySetName from metadata", async () => {
+    const { client, get } = makeFakeClient();
+    get
+      .mockResolvedValueOnce({ value: [] })
+      .mockResolvedValueOnce({ EntitySetName: "contoso_staffset" })
+      .mockResolvedValueOnce(flows);
+    const result = (await whatRunsOnTable(client, { table: "contoso_staff" })) as MapResult;
+    expect(callArgs(get, 1)).toEqual([
+      "EntityDefinitions(LogicalName='contoso_staff')",
+      { select: ["EntitySetName"] },
+    ]);
+    expect(result.cloudFlows).toEqual([{ id: "f1", name: "Staff cleanup", uses: ["action"] }]);
+  });
+
+  it("says so when metadata cannot be read", async () => {
+    const { client, get } = makeFakeClient();
+    get
+      .mockResolvedValueOnce({ value: [] })
+      .mockRejectedValueOnce(new DataverseHttpError(403, "no metadata"))
+      .mockResolvedValueOnce(flows);
+    const result = (await whatRunsOnTable(client, { table: "contoso_staff" })) as MapResult;
+    expect(result.cloudFlows).toEqual([]);
+    expect(result.sectionNotes?.[0]).toContain("Entity set name could not be read");
   });
 });
 
@@ -273,7 +318,7 @@ describe("whatRunsOnTable all-table steps", () => {
 
   it("lists custom steps with no message filter apart from the table's own", async () => {
     const { client, get } = makeFakeClient();
-    for (let i = 0; i < 4; i++) get.mockResolvedValueOnce({ value: [] });
+    for (let i = 0; i < 5; i++) get.mockResolvedValueOnce({ value: [] });
     get.mockResolvedValueOnce({
       value: [
         step(2, "Contoso.Audit"),
@@ -287,7 +332,7 @@ describe("whatRunsOnTable all-table steps", () => {
       allTableSteps: PluginStepInfo[];
     };
 
-    const [path, query] = callArgs(get, 4);
+    const [path, query] = callArgs(get, 5);
     expect(path).toBe("sdkmessageprocessingsteps");
     expect(query.filter).toContain("statecode eq 0 and _sdkmessagefilterid_value eq null");
     expect(query.filter).toContain("sdkmessageid/name eq 'Update'");
@@ -301,7 +346,7 @@ describe("whatRunsOnTable all-table steps", () => {
 
   it("degrades to a note when the all-table query fails", async () => {
     const { client, get } = makeFakeClient();
-    for (let i = 0; i < 4; i++) get.mockResolvedValueOnce({ value: [] });
+    for (let i = 0; i < 5; i++) get.mockResolvedValueOnce({ value: [] });
     get.mockRejectedValueOnce(new DataverseHttpError(400, "bad filter"));
     const result = (await whatRunsOnTable(client, { table: "account" })) as MapResult;
     expect(result.sectionNotes?.[0]).toContain("All-table plug-in steps could not be scanned");
@@ -314,6 +359,7 @@ describe("whatRunsOnTable section isolation", () => {
     get
       .mockResolvedValueOnce(loadFixture("whatRunsOn.messageFilters.json"))
       .mockResolvedValueOnce(loadFixture("whatRunsOn.steps.json"))
+      .mockResolvedValueOnce({ EntitySetName: "accounts" })
       .mockRejectedValueOnce(new DataverseHttpError(500, "Internal server error"))
       .mockResolvedValueOnce(loadFixture("whatRunsOn.classicWorkflows.json"))
       .mockResolvedValueOnce({ value: [] });

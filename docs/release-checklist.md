@@ -6,7 +6,7 @@ provenance quando alguém faz push de uma etiqueta `v*`. Esse push é um passo
 humano, depois do merge e do smoke test, e não faz parte do pull request que
 introduz esta lista.
 
-Se a etiqueta sair noutro dia que não 2026-10-13, atualiza a data em
+Se a etiqueta sair noutro dia que não 2026-12-27, atualiza a data em
 `CHANGELOG.md` antes de etiquetar.
 
 ## O que entra na 0.4.0
@@ -33,7 +33,7 @@ Se a etiqueta sair noutro dia que não 2026-10-13, atualiza a data em
 
 - [ ] `package.json` e a versão da raiz em `package-lock.json` dizem `0.4.0`.
       A dependência `tinyexec` também usa 0.3.2; essa não se mexe.
-- [ ] `CHANGELOG.md` tem `## [0.4.0] - 2026-10-13` com o que está listado acima,
+- [ ] `CHANGELOG.md` tem `## [0.4.0] - 2026-12-27` com o que está listado acima,
       e `## [Unreleased]` fica vazio.
 - [ ] `npm test` e `npm run build` passam.
 - [ ] `npm run verify:package` passa: o tarball arranca por stdio e expõe as

@@ -7,8 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
+Prepared, not published. Tagging `v0.4.0` is a separate human step; see
+`docs/release-checklist.md`. This version includes the `detect_automation_loops`
+deadline and size guard.
+
 ### Fixed
 
+- `detect_automation_loops` no longer waits without a deadline on one list query
+  that selects `clientdata`. That query is what did not return for 840s on an org
+  where a single activated cloud flow matched the filter, so the hang was not a
+  flow-count problem and `maxFlows` was not the constraint. The list now selects
+  `workflowid` and `name` only; each definition is read by primary key. Each Web
+  API call aborts after 20s (retry waits included) and the scan stops after 60s
+  (`timedOut`). A response body over 8,000,000 bytes, a definition over 4,000,000
+  characters, or an action walk over 25,000 nodes is skipped (`skippedOversized`)
+  instead of being parsed part-way. `@odata.nextLink` is still not followed; a
+  leftover next link sets `truncated`. The self-loop and 2–3 flow cycle rules are
+  unchanged. A list-query timeout is an error envelope; a later timeout is a
+  partial result. CI still does not call a live org.
 - Actions inside a Switch **default** branch were invisible to `what_runs_on_table`,
   `detect_automation_loops`, `document_flow` and `explain_flow_failure`. All four now
   share one definition reader.
@@ -37,39 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   documents, as well as `Succeeded`.
 - `get_failed_async_jobs` windows on `completedon`, so an older job that failed recently is
   no longer missed.
-
-### Added
-
-- `what_runs_on_table`: `allTableSteps`, custom plug-in steps registered with no table.
-- `get_org_automation_settings`: `flowRunHistory`, from `flowruntimetoliveinseconds`. A value
-  of 0 means run history is off and flow-run tools find nothing new.
-
-### Removed
-
-- `batchGet` from the internal client; no tool used it.
-- `get_failed_async_jobs`: the `retryable` field. Failed and canceled jobs are Completed, and
-  Dataverse resumes only Suspended jobs, so `true` was never right.
-
-## [0.4.0] - 2026-10-13
-
-Prepared, not published. Tagging `v0.4.0` is a separate human step; see
-`docs/release-checklist.md`. This version includes the `detect_automation_loops`
-deadline and size guard.
-
-### Fixed
-
-- `detect_automation_loops` no longer waits without a deadline on one list query
-  that selects `clientdata`. That query is what did not return for 840s on an org
-  where a single activated cloud flow matched the filter, so the hang was not a
-  flow-count problem and `maxFlows` was not the constraint. The list now selects
-  `workflowid` and `name` only; each definition is read by primary key. Each Web
-  API call aborts after 20s (retry waits included) and the scan stops after 60s
-  (`timedOut`). A response body over 8,000,000 bytes, a definition over 4,000,000
-  characters, or an action walk over 25,000 nodes is skipped (`skippedOversized`)
-  instead of being parsed part-way. `@odata.nextLink` is still not followed; a
-  leftover next link sets `truncated`. The self-loop and 2–3 flow cycle rules are
-  unchanged. A list-query timeout is an error envelope; a later timeout is a
-  partial result. CI still does not call a live org.
+- `what_runs_on_table` and `detect_automation_loops` match flow writes on `EntitySetName` from
+  metadata instead of a guessed plural or singular. `detect_automation_loops` returns an error
+  if that metadata cannot be read, because an empty result would read as "no loops".
 
 ### Added
 
@@ -94,6 +82,9 @@ deadline and size guard.
   return — so the cap is not the binding constraint and lowering `maxFlows` is not a fix.
   Same correction in `docs/consultants.md`, `README.md` and the tool description. The
   deadline and size guard are under Fixed.
+- `what_runs_on_table`: `allTableSteps`, custom plug-in steps registered with no table.
+- `get_org_automation_settings`: `flowRunHistory`, from `flowruntimetoliveinseconds`. A value
+  of 0 means run history is off and flow-run tools find nothing new.
 
 ### Changed
 
@@ -117,6 +108,15 @@ deadline and size guard.
   a way that could read as "use both", and spelled the `npx` command without `-y` while the
   README used `-y` — a copy-paste of the one you are told not to use would have stopped on an
   install prompt.
+- Runtime dependencies: `@modelcontextprotocol/sdk` 1.32.3, `@azure/identity` 4.14.1 and
+  `zod` 4, with the minimums raised so installs get the security fixes. GUID inputs still
+  accept Dataverse sequential GUIDs, which zod 4's `uuid()` rejects.
+
+### Removed
+
+- `batchGet` from the internal client; no tool used it.
+- `get_failed_async_jobs`: the `retryable` field. Failed and canceled jobs are Completed, and
+  Dataverse resumes only Suspended jobs, so `true` was never right.
 
 ## [0.3.2] - 2026-08-25
 
