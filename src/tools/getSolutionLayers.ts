@@ -21,8 +21,7 @@ const inputSchema = z.object({
         "'SystemForm', 'SavedQuery', 'WebResource'.",
     ),
   componentId: z
-    .string()
-    .uuid()
+    .guid()
     .describe(
       "GUID of the component itself (e.g. the formid of a SystemForm), " +
         "not the id of a solution.",

@@ -23,8 +23,7 @@ const MAX_NAME_MATCHES = 5;
 
 const inputSchema = z.object({
   flowId: z
-    .string()
-    .uuid()
+    .guid()
     .optional()
     .describe(
       "Workflow id (GUID) of the cloud flow to scope runs to. Takes precedence over flowName.",

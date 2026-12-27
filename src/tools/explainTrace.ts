@@ -18,16 +18,14 @@ const PIPELINE_TOP = 50;
 
 const inputSchema = z.object({
   traceId: z
-    .string()
-    .uuid()
+    .guid()
     .optional()
     .describe(
       "plugintracelogid (GUID) of the trace to explain. Takes precedence over " +
         "correlationId when both are supplied.",
     ),
   correlationId: z
-    .string()
-    .uuid()
+    .guid()
     .optional()
     .describe(
       "Correlation id (GUID) of a pipeline execution; the deepest failing trace " +

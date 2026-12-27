@@ -13,8 +13,7 @@ const SOLUTIONS_DOCS_URL =
 
 const inputSchema = z.object({
   importJobId: z
-    .string()
-    .uuid()
+    .guid()
     .optional()
     .describe(
       "GUID of the import job (importjobid) to explain. Wins over solutionName when both are provided.",

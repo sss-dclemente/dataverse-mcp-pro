@@ -42,8 +42,7 @@ const inputSchema = z.object({
     .default(72)
     .describe("How many hours of cloud-flow run history to analyze, 1–336 (default 72)."),
   flowId: z
-    .string()
-    .uuid()
+    .guid()
     .optional()
     .describe("Optional workflow (cloud flow) id to scope the analysis to a single flow."),
 });

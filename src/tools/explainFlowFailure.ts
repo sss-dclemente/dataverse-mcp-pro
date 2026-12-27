@@ -41,8 +41,7 @@ const inputSchema = z.object({
         "get_flow_runs). Takes precedence over flowId/flowName when supplied.",
     ),
   flowId: z
-    .string()
-    .uuid()
+    .guid()
     .optional()
     .describe(
       "workflowid (GUID) of the cloud flow; the latest Failed run is analyzed. " +
