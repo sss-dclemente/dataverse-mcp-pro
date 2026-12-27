@@ -56,7 +56,7 @@ Record file name, export date and the period covered.
 | `flow_inventory` | Admin center, Manage, Inventory, flows with the **Connectors** column, filtered to the environment | The only source here for flows outside solutions, which the tools cannot see |
 | `dlp_policies` | Tenant admin runs `Get-DlpPolicy` (module `Microsoft.PowerApps.Administration.PowerShell`), and `Get-PowerAppDlpPolicyConnectorConfigurations` per policy for action and endpoint rules | In the output, `Confidential` is the Business group and `General` is Non-business |
 | `copilot_credit_reports` | Licensing, Copilot Studio, Summary, **Download report** (environment, agent, user), and the environment's detailed report | User ID all zeros means the user was not signed in |
-| `table_audit_evidence` | Audit setting of the sensitive tables | The tools read the org-level setting only |
+| `table_audit_evidence` | Fallback, only when `get_org_automation_settings` returns no `auditing.tables`. Audit setting of the sensitive tables | Mark "manual sample" |
 | `env_variables_evidence` | List of environment variables with "value set: yes or no" | No tool lists them. Never ask for the values |
 | `security_roles_export` | Fallback: users per role and privileges of the main roles | Mark "manual sample" |
 | `sharing_evidence` | Fallback: how the sensitive tables are shared | Mark "manual sample" |
@@ -104,8 +104,9 @@ user of the agent the maker's access**, so check the maker, not the user.
    one flow or agent.
 5. Check the Copilot Studio entries of the policy: chat without Microsoft Entra ID
    authentication, Direct Line and other channels, knowledge sources, HTTP, event triggers.
-6. Org-level auditing comes from `get_org_automation_settings`. Table level needs
-   `table_audit_evidence`.
+6. Auditing comes from `get_org_automation_settings` with the sensitive tables in `tables`.
+   Record the table part under `table_audit_evidence`: `ok` when every table came back. A table
+   is audited only with the org setting on too. Name sensitive columns in `columnsNotAudited`.
 
 ## Day 3: credits, score and report
 

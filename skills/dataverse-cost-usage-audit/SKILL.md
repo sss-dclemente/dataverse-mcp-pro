@@ -66,7 +66,7 @@ Record file name, export date and the period covered.
 | `dataverse_analytics_export` (optional) | Admin center, Manage, Dataverse, **Download** | 30 days at most, 3,000 rows, and it lists the *most active* users |
 | `capacity_export` | Admin center, Licensing, Dataverse: tenant usage per storage type, plus the per-environment CSV from Capacity add-ons, Dataverse, **Download** | Trial and developer environments show 0. The default environment shows only what exceeds its included quota |
 | `table_consumption_evidence` | Licensing, Dataverse, Environments, the environment, **Consumption per table** for Database, File and Log | Screenshots are fine |
-| `table_audit_evidence` | Audit setting of the client's key tables | The tools read the org-level setting only |
+| `table_audit_evidence` | Fallback, only when `get_org_automation_settings` returns no `auditing.tables`. Audit setting of the client's key tables | Mark "manual sample" |
 | `installed_apps_evidence` | Fallback: list of installed D365 apps and whether the business uses each | Verdict stays "indicative" |
 | `leavers_evidence` | Fallback: disabled users still holding roles or teams | |
 
@@ -118,7 +118,8 @@ Uninstalling a managed solution deletes its data. Say so in every such recommend
 Packages without a model-driven app are not covered.
 
 **Auditing.** Org level (enabled, retention, read and user-access audit) comes from
-`get_org_automation_settings`. Table level needs `table_audit_evidence`.
+`get_org_automation_settings`. Pass the client's key tables in `tables` for table and column
+level, and record that part under `table_audit_evidence`: `ok` when every table came back.
 
 ## Day 3: disabled users and report
 

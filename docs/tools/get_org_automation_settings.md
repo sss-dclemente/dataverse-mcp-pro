@@ -12,7 +12,23 @@ assessment: the display name alone can be the same in two environments.
 
 ## Inputs
 
-None — the tool takes an empty object.
+| Name     | Type     | Required | Description |
+| -------- | -------- | -------- | ----------- |
+| `tables` | string[] | no       | Logical names of up to 20 tables. Adds `auditing.tables`. |
+
+With `tables`, `auditing` also holds:
+
+```json
+"tables": [
+  { "table": "account", "enabled": true, "columnsNotAudited": ["creditlimit"], "columnsNotAuditedCount": 1 }
+],
+"tablesNotFound": ["new_missing"]
+```
+
+Dataverse records a change only when auditing is on for the org, the table **and**
+the column. `columnsNotAudited` lists updatable columns only, 50 at most.
+`tables: null` with `tablesNote` means the settings could not be read, not that
+auditing is off.
 
 ## Example call
 
