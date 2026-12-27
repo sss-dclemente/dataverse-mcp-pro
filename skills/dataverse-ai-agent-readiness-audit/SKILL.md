@@ -184,8 +184,15 @@ Write `data.json`:
 - `tool`: the coverage key the evidence comes from. `recommendation` names an action
   and an owner.
 - `coverage`: every tool and input above, with `ok`, `empty`, `partial`, `skipped` or
-  `error`. All but `ok` need a `note`. Use `skipped` for the unused half of a tool and
-  fallback pair. `copilot_credit_reports` needs `window`.
+  `error`. All but `ok` need a `note`. Use `skipped` for the unused half of a tool and fallback pair.
+- **A result that did not read everything is `partial`, never `ok`.** Signs, at any level
+  of the result: `truncated`, `flowsTruncated`, `flowsScanTruncated`, `actionsTruncated`,
+  `truncationNotes`, a `null` section, **any** line in `sectionNotes`, or a line in `notes`
+  or a hint about a cap, a failure, a skipped or unread part, or time running out. When in
+  doubt, `partial`. Only two exceptions: the `sectionNotes` line about hidden or Microsoft
+  platform steps left out, and flags that only shorten the printed list (`listTruncated`,
+  `usersTruncated`, `columnsTruncated`, `ownTablesTruncated`).
+- `copilot_credit_reports` needs `window`.
 
 Take the `report.py` block from the `dataverse-health-check` skill and save it
 unchanged. Save the block below as `audit.py` beside it and run
@@ -257,7 +264,8 @@ def extra_rows(d, lights, row, i):
         row(f"agent{n}", a["name"], text, ["agent_inventory"])
     worst = max((s[1] for s in scored), default=0); v = lights.values()
     if worst == 3 or any(f.get("blocker") for f in d["findings"]): return ("Não pronto", "Not ready")[i]
-    if lights["agents"] is None or lights["roles"] is None: return ("Inconclusivo, falta evidência mínima", "Inconclusive, minimum evidence missing")[i]
+    roles = ran(d, "audit_roles_and_sharing") or ran(d, "security_roles_export")
+    if not ran(d, "agent_inventory") or not roles: return ("Inconclusivo, falta evidência mínima", "Inconclusive, minimum evidence missing")[i]
     if worst == 2 or any(x != "green" for x in v): return ("Pronto com condições", "Ready with conditions")[i]
     return ("Pronto", "Ready")[i]
 
