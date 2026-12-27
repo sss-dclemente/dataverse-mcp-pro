@@ -103,6 +103,11 @@ export function guidKey(value: unknown): string {
   return String(value ?? "").toLowerCase();
 }
 
+/** Name with a Microsoft publisher prefix (msdyn_, msdynmkt_, mspp_...). */
+export function hasMicrosoftPrefix(name: string): boolean {
+  return /^(msdyn|msft|mspp|mserp|mscrm|adx)[a-z0-9]*_/i.test(name);
+}
+
 /** Rows of an expanded collection-valued navigation property. */
 export function expanded(row: Row | undefined, property: string): Row[] {
   const value = row?.[property];

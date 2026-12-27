@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineTool } from "./types.js";
 import { errorEnvelope, toErrorEnvelope } from "../errors.js";
 import { DataverseHttpError, getDefaultClient, type DataverseClient } from "../dataverse/client.js";
-import { expanded, getRows, getRowsByIds, guidKey, str, type Row } from "../dataverse/paging.js";
+import { expanded, getRows, getRowsByIds, guidKey, hasMicrosoftPrefix, str, type Row } from "../dataverse/paging.js";
 
 const DOCS_URL = "https://learn.microsoft.com/power-platform/alm/organize-solutions";
 
@@ -19,7 +19,6 @@ const CDS_DEFAULT_SOLUTION = "00000001-0000-0000-0001-00000000009b";
 const BUILT_IN = new Set([ACTIVE_SOLUTION, DEFAULT_SOLUTION, CDS_DEFAULT_SOLUTION]);
 
 const MICROSOFT_PUBLISHER = /^(microsoft|msdyn|dynamics365|dynamics 365|powerapps)/i;
-const MICROSOFT_VARIABLE = /^(msdyn|msft|mspp|mserp|mscrm|adx)[a-z0-9]*_/i;
 
 const ENVIRONMENT_TYPES: Record<string, string> = {
   customer: "production",
@@ -319,7 +318,7 @@ export async function checkSolutionAlm(client: Client, budgetMs = SCAN_BUDGET_MS
       return rows
         .filter((v) => expanded(v, "environmentvariabledefinition_environmentvariablevalue").length === 0)
         .map((v) => str(v["schemaname"]) ?? "")
-        .filter((n) => !MICROSOFT_VARIABLE.test(n))
+        .filter((n) => !hasMicrosoftPrefix(n))
         .sort();
     });
 

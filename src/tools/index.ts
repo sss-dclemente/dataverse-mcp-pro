@@ -24,6 +24,7 @@ import { auditRolesAndSharingTool } from "./auditRolesAndSharing.js";
 import { findUnusedD365AppsTool } from "./findUnusedD365Apps.js";
 import { listAgentsTool } from "./listAgents.js";
 import { checkSolutionAlmTool } from "./checkSolutionAlm.js";
+import { environmentComplexityTool } from "./environmentComplexity.js";
 
 /** All tools exposed by the server. Add new tool modules here. */
 export const tools: AnyToolDefinition[] = [
@@ -52,4 +53,5 @@ export const tools: AnyToolDefinition[] = [
   findUnusedD365AppsTool,
   listAgentsTool,
   checkSolutionAlmTool,
+  environmentComplexityTool,
 ];
