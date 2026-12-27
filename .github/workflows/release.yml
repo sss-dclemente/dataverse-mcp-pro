@@ -15,7 +15,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          # npm trusted publishing needs npm 11.5.1+, which Node 24 ships.
+          node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
       - run: npm ci
@@ -25,6 +26,6 @@ jobs:
       # the packed server boots over stdio and exposes every registered tool.
       # CI's fixture suite runs against source and cannot catch a broken pack.
       - run: node scripts/verify-package.mjs
+      # Authenticates by OIDC (id-token: write) against the trusted publisher
+      # configured on npmjs.com for this repository and release.yml. No token.
       - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

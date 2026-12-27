@@ -57,6 +57,8 @@ Humano, no commit que vai ser etiquetado. O smoke test está em
 Só depois das caixas acima. Continua a ser uma pessoa a fazê-lo.
 
 - [ ] `git tag v0.4.0` no commit mergeado e `git push origin v0.4.0`.
+- [ ] No npm, o pacote tem este repositório e `release.yml` como trusted
+      publisher. O workflow já não usa `NPM_TOKEN`.
 - [ ] O workflow Release faz `npm publish --provenance --access public`. Não
       publiques à mão em paralelo.
 - [ ] Confirma o pacote no npm e a proveniência da etiqueta.
