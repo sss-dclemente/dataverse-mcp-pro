@@ -214,6 +214,9 @@ report.
 Classic workflows (background and real-time), dialogs (removed technology),
 business rules, and business process flows — with migration priorities.
 
+`deprecatedControls` lists forms and table grids on controls Microsoft has deprecated.
+Controls set on a single view are not covered.
+
 **Done:** a list of legacy automation with a reason to care about each.
 
 ### 1b. `analyze_business_rules` — when step 1 flags business rules

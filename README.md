@@ -243,7 +243,7 @@ an example call, example output, and the errors it knows how to explain.
 | [`document_table`](docs/tools/document_table.md) | Table documentation from metadata: columns, relationships, keys and attached automation, plus ready-to-share markdown. |
 | [`get_solution_layers`](docs/tools/get_solution_layers.md) | Solution layering for one component — who overwrote it, and whether an unmanaged Active layer is sitting on top and blocking solution updates. |
 | [`check_solution_alm`](docs/tools/check_solution_alm.md) | Deployment health of solutions: circular dependencies, components in several unmanaged solutions, unmanaged solutions in production, pending upgrades, variables without a value. |
-| [`modernization_report`](docs/tools/modernization_report.md) | Legacy automation inventory: active dialogs, classic workflows (sync/async), business rules footprint — with migration priorities. |
+| [`modernization_report`](docs/tools/modernization_report.md) | Legacy automation inventory: active dialogs, classic workflows (sync/async), business rules footprint, plus forms and grids on deprecated controls — with migration priorities. |
 | [`analyze_business_rules`](docs/tools/analyze_business_rules.md) | Every business rule on one table — scope (Form vs Entity), actions, columns touched — classified portable / form-only / partial, with the single plug-in step that would replace the portable part. Cap 200 rules. |
 
 ### Security, access and app footprint

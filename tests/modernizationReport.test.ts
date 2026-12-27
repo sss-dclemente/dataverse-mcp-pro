@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  findDeprecatedControls,
   modernizationReport,
   modernizationReportTool,
 } from "../src/tools/modernizationReport.js";
-import { DataverseHttpError, type DataverseClient } from "../src/dataverse/client.js";
+import { DataverseHttpError, DataverseTimeoutError, type DataverseClient } from "../src/dataverse/client.js";
 
 const DOCS_URL =
   "https://learn.microsoft.com/power-automate/replace-workflows-with-flows";
@@ -66,7 +67,7 @@ interface Envelope {
 }
 
 function makeFakeClient() {
-  const get = vi.fn();
+  const get = vi.fn().mockResolvedValue({ value: [] });
   return { client: { get } as unknown as Pick<DataverseClient, "get">, get };
 }
 
@@ -111,6 +112,96 @@ describe("modernization_report input schema", () => {
   });
 });
 
+describe("deprecated controls", () => {
+  const xml = (...names: string[]) =>
+    `<form><controlDescriptions>${names.map((n) => `<customControl formFactor="2" name="${n}"/>`).join("")}</controlDescriptions></form>`;
+
+  it("matches technical names once each and ignores current controls", () => {
+    expect(
+      findDeprecatedControls(
+        xml(
+          "MscrmControls.FlipSwitch.FlipSwitchControl",
+          "MscrmControls.FlipSwitch.FlipSwitchControl",
+          "MscrmControls.FieldControls.ToggleControl",
+          "Microsoft.PowerApps.PowerAppsOneGrid",
+          "new_Contoso.StarRating",
+        ),
+      ),
+    ).toEqual([
+      {
+        control: "Flip Switch",
+        controlName: "MscrmControls.FlipSwitch.FlipSwitchControl",
+        deprecatedSince: "2021-04",
+      },
+    ]);
+  });
+
+  it("lists unmanaged forms and table grids first and raises a finding", async () => {
+    const { client, get } = makeFakeClient();
+    get.mockImplementation(async (set: string) => {
+      if (set === "systemforms") {
+        return {
+          value: [
+            { name: "Lead", objecttypecode: "lead", type: 2, ismanaged: true, formxml: xml("MscrmControls.Knob.ArcKnobControl") },
+            { name: "Order", objecttypecode: "new_order", type: 7, ismanaged: false, formxml: xml("MscrmControls.Rating.StarRatingControl") },
+            // The server filter matched text outside a control name.
+            { name: "Noise", objecttypecode: "account", type: 2, ismanaged: false, formxml: "<form>Multimedia</form>" },
+          ],
+        };
+      }
+      if (set === "customcontroldefaultconfigs") {
+        return {
+          value: [{ primaryentitytypecode: "contact", ismanaged: false, controldescriptionxml: xml("MscrmControls.Grid.GridControl") }],
+        };
+      }
+      return { value: [] };
+    });
+    const result = (await modernizationReport(client, { top: 25 })) as Report & {
+      deprecatedControls: { total: number; unmanaged: number; items: Array<Record<string, unknown>> };
+    };
+    expect(result.deprecatedControls).toMatchObject({ total: 3, unmanaged: 2 });
+    expect(result.deprecatedControls.items.map((i) => [i["where"], i["table"], i["managed"]])).toEqual([
+      ["table default grid", "contact", false],
+      ["quick create", "new_order", false],
+      ["main form", "lead", true],
+    ]);
+    expect(result.findings).toMatchObject([
+      { flag: "deprecated-controls", severity: "medium", evidence: { total: 3, unmanaged: 2 } },
+    ]);
+    expect(result.hint).toBeUndefined();
+  });
+
+  it("searches forms in batches of ids and keeps what it read when time runs out", async () => {
+    const { client, get } = makeFakeClient();
+    let batches = 0;
+    get.mockImplementation(async (set: string, options: { filter?: string }) => {
+      if (set !== "systemforms") return { value: [] };
+      if (!options.filter!.includes("contains(")) {
+        return { value: Array.from({ length: 41 }, (_, i) => ({ formid: `f${i}` })) };
+      }
+      if (++batches === 2) throw new DataverseTimeoutError(1);
+      expect(options.filter).toMatch(/^\(formid eq f0 or .*\) and \(contains\(formxml/);
+      return { value: [{ name: "Lead", objecttypecode: "lead", type: 2, formxml: xml("MscrmControls.Knob.ArcKnobControl") }] };
+    });
+    const result = (await modernizationReport(client, { top: 25 })) as unknown as Record<string, unknown>;
+    expect(batches).toBe(2);
+    expect(result["deprecatedControls"]).toMatchObject({ total: 1 });
+    expect(JSON.stringify(result["truncationNotes"])).toContain("before every form was read");
+  });
+
+  it("keeps the report when forms cannot be read", async () => {
+    const { client, get } = makeFakeClient();
+    get.mockImplementation(async (set: string) => {
+      if (set === "systemforms") throw new Error("no contains on formxml");
+      return { value: [] };
+    });
+    expect(await modernizationReport(client, { top: 25 })).toMatchObject({
+      deprecatedControls: null,
+      sectionNotes: ["deprecatedControls: query failed — no contains on formxml"],
+    });
+  });
+});
+
 describe("modernizationReport happy path", () => {
   it("queries the four categories, counts, labels modes and orders findings", async () => {
     const { client, get } = makeFakeClient();
@@ -128,7 +219,7 @@ describe("modernizationReport happy path", () => {
     const result = (await modernizationReport(client, { top: 25 })) as Report;
 
     // One workflows query per category with the documented filters.
-    expect(get).toHaveBeenCalledTimes(4);
+    expect(get).toHaveBeenCalledTimes(6);
     const [classicPath, classicQuery] = callArgs(get, 0);
     expect(classicPath).toBe("workflows");
     expect(classicQuery.filter).toBe("category eq 0 and type eq 1");
@@ -251,7 +342,7 @@ describe("modernizationReport happy path", () => {
 
     const result = (await modernizationReport(client, { top: 25 })) as Report;
 
-    expect(get).toHaveBeenCalledTimes(4);
+    expect(get).toHaveBeenCalledTimes(6);
     expect(result.categories.classicWorkflows).toEqual({
       total: 0,
       active: 0,
@@ -268,7 +359,7 @@ describe("modernizationReport happy path", () => {
     expect(result.categories.businessProcessFlows).toEqual({ total: 0, active: 0 });
     expect(result.findings).toEqual([]);
     expect(result.hint).toBe(
-      "No legacy automation found — this environment is already modern.",
+      "No legacy automation or deprecated controls found — this environment is already modern.",
     );
   });
 
@@ -312,7 +403,7 @@ describe("modernizationReport failure isolation", () => {
 
     const result = (await modernizationReport(client, { top: 25 })) as Report;
 
-    expect(get).toHaveBeenCalledTimes(4);
+    expect(get).toHaveBeenCalledTimes(6);
     expect(result.sectionNotes).toEqual([
       "dialogs: query failed — dialogs exploded",
     ]);
