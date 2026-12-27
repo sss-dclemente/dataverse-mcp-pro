@@ -177,10 +177,11 @@ Write `data.json`:
   `error`. All but `ok` need a `note`. Use `skipped` for the unused half of a tool and fallback pair.
 - **A result that did not read everything is `partial`, never `ok`.** Signs, at any level
   of the result: `truncated`, `flowsTruncated`, `flowsScanTruncated`, `actionsTruncated`,
-  `truncationNotes`, a `null` section, or a line in `notes`, `sectionNotes` or a hint
-  saying something was not read, checked, counted or scanned, or that time ran out. Not
-  signs: a note that platform steps were left out on purpose, and flags that only shorten
-  the printed list (`listTruncated`, `usersTruncated`, `columnsTruncated`, `ownTablesTruncated`).
+  `truncationNotes`, a `null` section, **any** line in `sectionNotes`, or a line in `notes`
+  or a hint about a cap, a failure, a skipped or unread part, or time running out. When in
+  doubt, `partial`. Only two exceptions: the `sectionNotes` line about hidden or Microsoft
+  platform steps left out, and flags that only shorten the printed list (`listTruncated`,
+  `usersTruncated`, `columnsTruncated`, `ownTablesTruncated`).
 - The licence, sign-in, analytics and flow-run sources need `window`.
 
 Take the `report.py` block from the `dataverse-health-check` skill and save it
