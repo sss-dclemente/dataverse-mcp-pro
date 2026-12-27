@@ -35,6 +35,7 @@ about to tag.
 11. `modernization_report` → `deprecatedControls` must not be `null`. Put an Editable Grid on one table and check that it is listed with the right `controlName`.
 12. `environment_complexity` → no count may be `null`. Compare `customColumns` of one table you know with the table designer.
 13. `what_changed` → `solutionOperations` must not be `null`, and must match **Solutions > History**. Rename one flow and check that it is listed under `directChanges`.
+14. `impact_of_change` on a column used in one form and one flow → both must be listed. Compare with **Show dependencies** on the column.
 
 Do not tag and do not `npm publish` from the honesty PR. Live smoke is a human step after merge.
 

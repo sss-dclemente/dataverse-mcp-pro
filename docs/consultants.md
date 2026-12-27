@@ -1,6 +1,6 @@
 # Consultant playbooks
 
-Twenty-seven tools is too many to hold in your head on a client call. In practice a
+Twenty-eight tools is too many to hold in your head on a client call. In practice a
 consultant lives on four to six of them, and which four depends on the job you
 were hired to do. This page is the routing the MCP host does not give you.
 
@@ -351,6 +351,19 @@ not per table.
 
 **Done:** a sized estimate, and the two or three tables to open first with
 `what_runs_on_table`.
+
+### 9. `impact_of_change` — before touching a column
+
+`{ "table": "<logical name>", "column": "<logical name>" }`
+
+What Dataverse tracks as dependent, what blocks deletion, and the step filters, cloud
+flows and scripts that name the column.
+
+**Cap:** 60 seconds, 500 flows, 1000 scripts. It cannot see plug-in or PCF code, canvas apps,
+reports or external systems. Never tell a client that a column is safe to delete from an
+empty result.
+
+**Done:** a list of things to test or fix before the change.
 
 ---
 
