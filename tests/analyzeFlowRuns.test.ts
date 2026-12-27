@@ -60,7 +60,7 @@ interface FlowTableRow {
   failed: number;
   cancelled: number;
   otherStatuses: number;
-  successRate: number;
+  successRate: number | null;
   p50DurationMs: number;
   p95DurationMs: number;
   avgDurationMs: number;
@@ -187,6 +187,39 @@ describe("query construction", () => {
     );
     expect(options.orderby).toBe("starttime desc");
     expect(options.top).toBe(500);
+  });
+});
+
+describe("in-flight runs", () => {
+  const run = (status: string, minute: number) => ({
+    name: `run-${minute}`,
+    status,
+    starttime: `2026-07-10T11:${String(59 - minute).padStart(2, "0")}:00Z`,
+    _workflow_value: FLOW_A,
+  });
+  const analyze = async (statuses: string[]) => {
+    const { client } = sequencedClient({ value: statuses.map(run) }, { value: [] });
+    return (await analyzeFlowRuns(client, parseInput())) as ResultShape;
+  };
+
+  it("do not drag down the success rate of a healthy flow", async () => {
+    const result = await analyze([
+      "Running", "Running", "Running",
+      "Succeeded", "Succeeded", "Succeeded", "Succeeded", "Succeeded",
+    ]);
+    expect(result.table?.[0]?.successRate).toBe(100);
+    expect(result.flags).toEqual([]);
+  });
+
+  it("do not hide a failure streak behind a newer running run", async () => {
+    const result = await analyze(["Running", "Failed", "Failed", "Failed"]);
+    expect(result.flags?.map((f) => f.flag)).toEqual(["failure-streak"]);
+  });
+
+  it("alone give a null success rate and no flag", async () => {
+    const result = await analyze(["Running", "Running", "Running", "Running", "Running"]);
+    expect(result.table?.[0]?.successRate).toBeNull();
+    expect(result.flags).toEqual([]);
   });
 });
 
@@ -326,7 +359,7 @@ describe("aggregation happy path", () => {
       failed: 0,
       cancelled: 0,
       otherStatuses: 1,
-      successRate: 50,
+      successRate: 100, // the Running run is not a failure
       p50DurationMs: 3000,
       p95DurationMs: 3000,
       avgDurationMs: 3000,

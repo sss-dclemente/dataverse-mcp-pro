@@ -12,6 +12,7 @@ beforeAll(async () => {
     command: process.execPath,
     args: ["--import", "tsx", "src/server.ts"],
     cwd: rootDir,
+    env: { DATAVERSE_URL: "http://insecure.example" },
   });
   client = new Client({ name: "smoke-test", version: "0.0.0" });
   await client.connect(transport);
@@ -35,4 +36,11 @@ test("ping returns structured JSON", async () => {
   const content = result.content as Array<{ type: string; text: string }>;
   expect(content[0]?.type).toBe("text");
   expect(JSON.parse(content[0]!.text)).toEqual({ ok: true });
+});
+
+test("flags a handler's error envelope as an MCP error", async () => {
+  const result = await client.callTool({ name: "find_stuck_jobs", arguments: {} });
+  expect(result.isError).toBe(true);
+  const content = result.content as Array<{ type: string; text: string }>;
+  expect(JSON.parse(content[0]!.text).error).toContain("https URL");
 });

@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { toErrorEnvelope } from "./errors.js";
+import { isErrorEnvelope, toErrorEnvelope } from "./errors.js";
 import { tools } from "./tools/index.js";
 
 const pkg = JSON.parse(
@@ -20,6 +20,9 @@ export function buildServer(): McpServer {
         try {
           const result = await tool.handler(input);
           return {
+            // Handlers return error envelopes instead of throwing; flag them so
+            // the host does not read a failure as a successful result.
+            isError: isErrorEnvelope(result),
             content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
           };
         } catch (err) {

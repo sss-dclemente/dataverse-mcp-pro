@@ -82,7 +82,8 @@ Notes:
   timeout is not stuck. A `postponeuntil` in the past does *not* exempt a row.
 - The query reads at most 500 rows (oldest first); when exactly 500 come back
   the response includes `"truncated": true` — raise `olderThanHours` to narrow
-  the set.
+  the set. If all 500 are postponed, the result is zeroed but the `hint` says
+  **Inconclusive** rather than healthy, because newer jobs were not read.
 
 ## Common errors
 

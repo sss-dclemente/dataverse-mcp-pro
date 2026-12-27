@@ -15,10 +15,9 @@ owner table, and governance findings:
   `ownerConcentrationThreshold` flows — bus-factor risk; prefer service
   accounts and co-owners.
 
-Flow state is mapped defensively: `statecode` 0/1/2 →
-`draft`/`activated`/`suspended`; the suspended encoding varies across
-Dataverse versions, so `statuscode` is used as a fallback signal with the same
-mapping, and suspended findings expose both raw codes. Owners that are not
+Flow state comes from `statecode` 0/1/2 → `draft`/`activated`/`suspended`;
+suspended findings also show the raw `statuscode` (3 = company DLP violation).
+Owners that are not
 system users (teams, deleted users) are reported as `"team or unknown"`.
 
 Part of the free, open-source tool set — no license key required.
@@ -71,7 +70,7 @@ Both inputs are optional.
         "name": "Sync invoices to ERP"
       },
       "owner": "Ana Active",
-      "issue": "Flow is suspended (statecode 2, statuscode 2); suspensions usually come from billing issues, DLP policy violations or repeated failures.",
+      "issue": "Flow is suspended (statecode 2, statuscode 3); suspensions usually come from billing issues, DLP policy violations or repeated failures.",
       "recommendation": "Investigate the suspension reason in Power Automate and resume the flow once resolved."
     },
     {

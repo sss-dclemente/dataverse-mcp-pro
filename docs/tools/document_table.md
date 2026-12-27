@@ -15,7 +15,8 @@ Generates structured documentation for a Dataverse table from its
   **keys**.
 - **Automation** (optional) — count and top 10 active plug-in steps registered
   on the table, and active cloud flows whose definition references the table
-  (substring heuristic over `workflow.clientdata`, singular or naive plural).
+  (substring heuristic over `workflow.clientdata`, logical name or the
+  `EntitySetName` read from metadata).
   Each automation sub-query is failure-isolated: a failure is reported in
   `sectionNotes` without sinking the metadata document.
 - **`markdown`** — a ready-to-share document (title, overview, column table
@@ -119,7 +120,8 @@ Part of the free, open-source tool set — no license key required.
 `columnsTruncated: true` appears when the table has more than 300 non-virtual
 columns (the markdown table additionally caps at 100 rows and notes the
 remainder). `sectionNotes: ["..."]` appears when an automation sub-query
-failed while the rest of the document succeeded.
+failed while the rest of the document succeeded, or when the cloud-flow scan
+hit its cap of 300 activated flows.
 
 ## Common errors
 

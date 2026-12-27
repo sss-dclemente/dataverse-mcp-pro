@@ -33,7 +33,6 @@ interface ToolResult {
     name: string | null;
     errorCode: number | null;
     count: number;
-    retryable: boolean;
     operationType: string;
     latestMessageExcerpt?: string;
     latestOccurrence: string | null;
@@ -45,7 +44,6 @@ interface ToolResult {
     status: string;
     errorCode: number | null;
     messageExcerpt?: string;
-    retryable: boolean;
     createdon: string | null;
     completedon: string | null;
   }>;
@@ -132,7 +130,6 @@ describe("queryFailedAsyncJobs happy path", () => {
       name: "Sync Contacts Workflow",
       errorCode: -2147220970,
       count: 3,
-      retryable: true,
       operationType: "Workflow",
       latestOccurrence: "2026-07-10T11:30:00Z",
     });
@@ -146,7 +143,6 @@ describe("queryFailedAsyncJobs happy path", () => {
       name: "Nightly Bulk Delete",
       errorCode: null,
       count: 2,
-      retryable: false,
       operationType: "Bulk Delete",
       latestMessageExcerpt: "Job was canceled by an administrator.",
       latestOccurrence: "2026-07-10T08:00:00Z",
@@ -157,12 +153,11 @@ describe("queryFailedAsyncJobs happy path", () => {
       name: "Contact Import",
       errorCode: -2147204784,
       count: 1,
-      retryable: false,
       operationType: "99",
     });
   });
 
-  it("maps topFailures with status labels, retryable flags and optional excerpts", async () => {
+  it("maps topFailures with status labels and optional excerpts", async () => {
     const result = (await queryFailedAsyncJobs(
       fakeClient(loadFixture("asyncJobs.happy.json")),
       { hoursBack: 24 },
@@ -177,14 +172,6 @@ describe("queryFailedAsyncJobs happy path", () => {
       "canceled",
       "canceled",
       "failed",
-    ]);
-    expect(result.topFailures.map((f) => f.retryable)).toEqual([
-      true,
-      true,
-      true,
-      false,
-      false,
-      false,
     ]);
 
     const first = result.topFailures[0];

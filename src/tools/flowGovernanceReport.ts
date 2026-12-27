@@ -6,6 +6,7 @@ import {
   getDefaultClient,
   type DataverseClient,
 } from "../dataverse/client.js";
+import { flowStateLabel } from "./flowDefinition.js";
 
 const DOCS_URL =
   "https://learn.microsoft.com/power-automate/overview-solution-flows";
@@ -90,36 +91,6 @@ interface OwnerRow {
   isDisabled?: boolean;
   flows: number;
   activated: number;
-}
-
-// workflow statecode: 0 = Draft, 1 = Activated, 2 = Suspended. The suspended
-// encoding varies across Dataverse versions (some surface it only through
-// statuscode), so statuscode is applied with the same 0/1/2 mapping as a
-// fallback signal when statecode is outside the known range. Both raw codes
-// are exposed in the findings that depend on them.
-function mapStateCode(code: number): "draft" | "activated" | "suspended" | undefined {
-  switch (code) {
-    case 0:
-      return "draft";
-    case 1:
-      return "activated";
-    case 2:
-      return "suspended";
-    default:
-      return undefined;
-  }
-}
-
-function flowState(raw: RawWorkflow): string {
-  if (typeof raw.statecode === "number") {
-    const mapped = mapStateCode(raw.statecode);
-    if (mapped !== undefined) return mapped;
-  }
-  if (typeof raw.statuscode === "number") {
-    const mapped = mapStateCode(raw.statuscode);
-    if (mapped !== undefined) return mapped;
-  }
-  return String(raw.statecode);
 }
 
 async function fetchOwners(
@@ -207,7 +178,7 @@ export async function flowGovernanceReport(
     const staleCutoffMs = Date.now() - input.staleDraftDays * 86_400_000;
 
     for (const raw of flows) {
-      const state = flowState(raw);
+      const state = flowStateLabel(raw.statecode);
       if (state === "activated") activated += 1;
       else if (state === "draft") draft += 1;
       else if (state === "suspended") suspended += 1;

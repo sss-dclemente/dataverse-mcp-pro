@@ -222,12 +222,11 @@ export async function checkFlowConnections(
       const logicalName = ref.connectionreferencelogicalname;
       // Usage heuristic: when a cloud flow uses a connection reference, the
       // reference's logical name appears verbatim inside the flow's clientdata
-      // JSON string. A case-sensitive substring match per (flow, ref) pair is
-      // cheap and reliable (logical names are unique prefixed identifiers), so
-      // we avoid parsing every flow definition.
+      // JSON string, so we avoid parsing every flow definition. The quotes are
+      // part of the match: one logical name can be a prefix of another.
       const usedBy =
         typeof logicalName === "string" && logicalName !== ""
-          ? flows.filter((flow) => (flow.clientdata ?? "").includes(logicalName))
+          ? flows.filter((flow) => (flow.clientdata ?? "").includes(`"${logicalName}"`))
           : [];
       const bound =
         typeof ref.connectionid === "string" && ref.connectionid.trim() !== "";

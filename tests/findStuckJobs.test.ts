@@ -276,6 +276,24 @@ describe("queryStuckJobs failure modes", () => {
 });
 
 describe("queryStuckJobs truncation", () => {
+  it("does not call the queue healthy when the capped page is all postponed", async () => {
+    useFrozenClock();
+    const rows = Array.from({ length: 500 }, (_, i) => ({
+      asyncoperationid: `job-${i}`,
+      statuscode: 10,
+      createdon: "2026-07-10T06:00:00Z",
+      postponeuntil: "2099-01-01T00:00:00Z",
+    })) as FixtureRow[];
+    const result = (await queryStuckJobs(fakeClient({ value: rows }), {
+      olderThanHours: 6,
+    })) as ToolResult & { hint?: string };
+
+    expect(result.stuckCount).toBe(0);
+    expect(result.truncated).toBe(true);
+    expect(result.hint).toContain("Inconclusive");
+    expect(result.hint).not.toContain("healthy");
+  });
+
   it("sets truncated: true when exactly 500 rows come back", async () => {
     useFrozenClock();
     const rows: FixtureRow[] = Array.from({ length: 500 }, (_, i) => ({

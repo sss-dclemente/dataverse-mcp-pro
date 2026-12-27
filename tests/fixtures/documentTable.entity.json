@@ -1,7 +1,8 @@
 {
-  "@odata.context": "https://org.crm.dynamics.com/api/data/v9.2/$metadata#EntityDefinitions(DisplayName,LogicalName,SchemaName,Description,PrimaryIdAttribute,PrimaryNameAttribute,IsCustomEntity,OwnershipType)/$entity",
+  "@odata.context": "https://org.crm.dynamics.com/api/data/v9.2/$metadata#EntityDefinitions(DisplayName,LogicalName,SchemaName,EntitySetName,Description,PrimaryIdAttribute,PrimaryNameAttribute,IsCustomEntity,OwnershipType)/$entity",
   "LogicalName": "account",
   "SchemaName": "Account",
+  "EntitySetName": "accounts",
   "DisplayName": {
     "UserLocalizedLabel": { "Label": "Account", "LanguageCode": 1033 },
     "LocalizedLabels": [{ "Label": "Account", "LanguageCode": 1033 }]

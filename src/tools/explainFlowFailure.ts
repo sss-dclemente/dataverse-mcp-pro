@@ -7,6 +7,7 @@ import {
   getDefaultClient,
   type DataverseClient,
 } from "../dataverse/client.js";
+import { asRecord, asString, childGroups, flowStateLabel, type JsonRecord } from "./flowDefinition.js";
 import {
   detectFlowFailurePatterns,
   type DetectedFlowFailurePattern,
@@ -92,31 +93,8 @@ interface RawWorkflow {
   statecode?: number | null;
 }
 
-type JsonRecord = Record<string, unknown>;
-
-function asRecord(value: unknown): JsonRecord | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : null;
-}
-
-function asString(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
 function nonEmpty(value: string | null | undefined): string | null {
   return typeof value === "string" && value !== "" ? value : null;
-}
-
-function stateLabel(statecode: number | null | undefined): string {
-  switch (statecode) {
-    case 0:
-      return "draft";
-    case 1:
-      return "activated";
-    default:
-      return String(statecode ?? "unknown");
-  }
 }
 
 type RunResult = { run: RawFlowRun } | { envelope: ErrorEnvelope };
@@ -204,23 +182,6 @@ interface ActionSummary {
   operationId?: string;
 }
 
-/** Child action maps of a container node: own actions, If else branch, Switch cases. */
-function childGroups(node: JsonRecord): JsonRecord[] {
-  const groups: JsonRecord[] = [];
-  const own = asRecord(node["actions"]);
-  if (own !== null) groups.push(own);
-  const elseActions = asRecord(asRecord(node["else"])?.["actions"]);
-  if (elseActions !== null) groups.push(elseActions);
-  const cases = asRecord(node["cases"]);
-  if (cases !== null) {
-    for (const caseValue of Object.values(cases)) {
-      const caseActions = asRecord(asRecord(caseValue)?.["actions"]);
-      if (caseActions !== null) groups.push(caseActions);
-    }
-  }
-  return groups;
-}
-
 interface ActionWalkState {
   actions: ActionSummary[];
   truncated: boolean;
@@ -296,7 +257,7 @@ async function fetchFlowContext(
   const flow = {
     id: raw.workflowid ?? flowGuid,
     name: raw.name ?? null,
-    state: stateLabel(raw.statecode),
+    state: flowStateLabel(raw.statecode),
   };
 
   const clientData = raw.clientdata;

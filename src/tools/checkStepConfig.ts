@@ -13,9 +13,9 @@ const BEST_PRACTICES_DOCS_URL =
 
 // solutioncomponents.componenttype 92 = SDK Message Processing Step.
 const STEP_COMPONENT_TYPE = 92;
-// Keep OData $filter clauses well below URL-length limits when expanding a
-// solution's step ids into `id eq guid or ...` chains.
-const STEP_ID_CHUNK_SIZE = 25;
+// Keep OData $filter clauses well below URL-length limits when expanding
+// step or plug-in type ids into `id eq guid or ...` chains.
+const ID_CHUNK_SIZE = 25;
 
 // Entities where synchronous Create/Update plug-ins hurt org-wide throughput.
 const HIGH_VOLUME_ENTITIES = new Set(["activitypointer", "annotation"]);
@@ -168,9 +168,11 @@ function analyzeSteps(rawSteps: RawStep[]): Finding[] {
   }
 
   // Rank collisions: same message + entity + stage + rank means execution
-  // order between the steps is not deterministic.
+  // order between the steps is not deterministic. Sync only: async steps run
+  // from the job queue, where rank does not guarantee order anyway.
   const rankGroups = new Map<string, StepSummary[]>();
   for (const { step } of summaries) {
+    if (step.mode === "async") continue;
     const key = `${step.message}|${step.entity}|${step.stage}|${step.rank}`;
     const group = rankGroups.get(key);
     if (group === undefined) rankGroups.set(key, [step]);
@@ -231,6 +233,22 @@ async function fetchActiveSteps(
   return res.value;
 }
 
+async function fetchStepsByIds(
+  client: Pick<DataverseClient, "get">,
+  column: string,
+  ids: string[],
+): Promise<RawStep[]> {
+  const steps: RawStep[] = [];
+  for (let i = 0; i < ids.length; i += ID_CHUNK_SIZE) {
+    const idFilter = ids
+      .slice(i, i + ID_CHUNK_SIZE)
+      .map((id) => `${column} eq ${id}`)
+      .join(" or ");
+    steps.push(...(await fetchActiveSteps(client, `(${idFilter})`)));
+  }
+  return steps;
+}
+
 type ScopeResult =
   | { kind: "steps"; steps: RawStep[] }
   | { kind: "early"; result: unknown };
@@ -261,10 +279,14 @@ async function resolvePluginTypeSteps(
       },
     };
   }
-  const idFilter = types.value
-    .map((t) => `_plugintypeid_value eq ${t.plugintypeid}`)
-    .join(" or ");
-  return { kind: "steps", steps: await fetchActiveSteps(client, `(${idFilter})`) };
+  return {
+    kind: "steps",
+    steps: await fetchStepsByIds(
+      client,
+      "_plugintypeid_value",
+      types.value.map((t) => t.plugintypeid),
+    ),
+  };
 }
 
 async function resolveSolutionSteps(
@@ -305,14 +327,7 @@ async function resolveSolutionSteps(
   }
 
   const ids = components.value.map((c) => c.objectid);
-  const steps: RawStep[] = [];
-  for (let i = 0; i < ids.length; i += STEP_ID_CHUNK_SIZE) {
-    const chunk = ids.slice(i, i + STEP_ID_CHUNK_SIZE);
-    const idFilter = chunk
-      .map((id) => `sdkmessageprocessingstepid eq ${id}`)
-      .join(" or ");
-    steps.push(...(await fetchActiveSteps(client, `(${idFilter})`)));
-  }
+  const steps = await fetchStepsByIds(client, "sdkmessageprocessingstepid", ids);
   return { kind: "steps", steps };
 }
 

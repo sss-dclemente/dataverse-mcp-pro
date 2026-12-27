@@ -54,7 +54,7 @@ export const FLOW_FAILURE_PATTERN_RULES: FlowFailurePatternRule[] = [
       "sign in again), and check that the solution's connection references point at " +
       "live, authorized connections.",
     matcher: lineMatcher(
-      /401|Unauthorized|AADSTS|token.*expired|InvalidAuthenticationToken/i,
+      /\b401\b|Unauthorized|AADSTS|token.*expired|InvalidAuthenticationToken/i,
     ),
   },
   {
@@ -63,14 +63,14 @@ export const FLOW_FAILURE_PATTERN_RULES: FlowFailurePatternRule[] = [
       "Reduce trigger frequency, add concurrency limits on the trigger and " +
       "apply-to-each loops, and stagger triggers so calls stay under the " +
       "connector's rate limits.",
-    matcher: lineMatcher(/429|Rate limit|throttl|TooManyRequests/i),
+    matcher: lineMatcher(/\b429\b|Rate limit|throttl|TooManyRequests/i),
   },
   {
     pattern: "timeout",
     likelyFix:
       "Reduce batch sizes, add a retry policy on the failing action, and split " +
       "long-running operations into smaller child flows.",
-    matcher: lineMatcher(/timeout|504|GatewayTimeout|BadGateway/i),
+    matcher: lineMatcher(/timeout|\b504\b|GatewayTimeout|BadGateway/i),
   },
   {
     pattern: "permission",
@@ -78,7 +78,7 @@ export const FLOW_FAILURE_PATTERN_RULES: FlowFailurePatternRule[] = [
       "Check the run-only user's permissions and record-level access in the target " +
       "system; grant the missing privilege or share the records with the executing " +
       "identity.",
-    matcher: lineMatcher(/403|Forbidden|privilege|AccessDenied/i),
+    matcher: lineMatcher(/\b403\b|Forbidden|privilege|AccessDenied/i),
   },
   {
     pattern: "expression",

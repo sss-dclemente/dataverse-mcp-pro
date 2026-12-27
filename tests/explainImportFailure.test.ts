@@ -137,7 +137,7 @@ describe("explainImportFailure by importJobId", () => {
     // XML entities (&quot; &amp;) decoded.
     expect(widget.componentType).toBe("entity");
     expect(widget.schemaName).toBe("contoso_widget");
-    expect(widget.errorCode).toBe("0x80048264");
+    expect(widget.errorCode).toBe("0x8004801d");
     expect(widget.errorText).toContain('"contoso_gadget"');
     expect(widget.errorText).toContain('"Contoso Base" & must be installed');
     expect(widget.cause).toContain("missing dependency");
@@ -147,15 +147,15 @@ describe("explainImportFailure by importJobId", () => {
     // Second missing dependency, same providing solution.
     expect(gadgetId.componentType).toBe("attribute");
     expect(gadgetId.schemaName).toBe("contoso_gadgetid");
-    expect(gadgetId.errorCode).toBe("0x80048264");
+    expect(gadgetId.errorCode).toBe("0x8004801d");
     expect(gadgetId.providedBy).toBe("Contoso Base");
 
-    // Unmanaged layer conflict (errorcode matched case-insensitively).
+    // InvalidDependency, no providing solution named (errorcode matched case-insensitively).
     expect(webResource.componentType).toBe("webresource");
     expect(webResource.schemaName).toBe("contoso_/scripts/main.js");
     expect(webResource.errorCode).toBe("0x8004f036");
-    expect(webResource.cause).toContain("unmanaged customization layer");
-    expect(webResource.advice).toContain("Remove the unmanaged layer");
+    expect(webResource.cause).toContain("missing dependency");
+    expect(webResource.advice).toContain("Import or update the solution");
     expect(webResource.providedBy).toBeUndefined();
 
     // Unknown code: cause falls back to (truncated) errortext, no advice.
@@ -166,7 +166,7 @@ describe("explainImportFailure by importJobId", () => {
     expect(step.cause).toBe(step.errorText);
     expect(step.advice).toBeUndefined();
 
-    // Dependencies first, deduplicated (two 0x80048264 failures -> one step).
+    // Dependencies first, deduplicated (two 0x8004801d failures -> one step).
     expect(result.resolutionOrder).toHaveLength(3);
     expect(result.resolutionOrder[0]).toBe(
       "Import or update solution 'Contoso Base' which provides 'contoso_gadget'.",
@@ -175,7 +175,7 @@ describe("explainImportFailure by importJobId", () => {
       result.resolutionOrder.filter((s) => s.includes("Contoso Base")),
     ).toHaveLength(1);
     expect(result.resolutionOrder[1]).toContain(
-      "Fix webresource 'contoso_/scripts/main.js'",
+      "provides 'contoso_theme'",
     );
     expect(result.resolutionOrder[2]).toContain(
       "Fix sdkmessageprocessingstep 'Contoso.Plugins.Step'",
@@ -331,7 +331,7 @@ describe("manifest-level failures", () => {
     expect(failure.componentType).toBe("solutionmanifest");
     // LocalizedName is preferred over the raw id for the display name.
     expect(failure.schemaName).not.toBe("unknown");
-    expect(failure.errorCode).toBe("0x80048264");
+    expect(failure.errorCode).toBe("0x8004801d");
   });
 });
 

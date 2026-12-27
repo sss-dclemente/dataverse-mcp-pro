@@ -144,6 +144,7 @@ export async function queryStuckJobs(
       Date.parse(row.postponeuntil) > nowMs;
     const stuck = rows.filter((row) => !isScheduled(row));
     const scheduledCount = rows.length - stuck.length;
+    const truncated = rows.length === MAX_ROWS;
 
     if (stuck.length === 0) {
       return {
@@ -152,7 +153,10 @@ export async function queryStuckJobs(
         windowNote,
         groups: [],
         oldest: [],
-        hint: `No stuck async jobs older than ${input.olderThanHours} hours — the async queue is healthy.`,
+        ...(truncated ? { truncated: true } : {}),
+        hint: truncated
+          ? `Inconclusive: the ${MAX_ROWS} oldest pending jobs are all postponed, and newer jobs were not read. Stuck jobs may exist beyond that cap.`
+          : `No stuck async jobs older than ${input.olderThanHours} hours — the async queue is healthy.`,
       };
     }
 
@@ -218,7 +222,7 @@ export async function queryStuckJobs(
       windowNote,
       groups,
       oldest,
-      ...(rows.length === MAX_ROWS ? { truncated: true } : {}),
+      ...(truncated ? { truncated: true } : {}),
       hints,
     };
   } catch (err) {

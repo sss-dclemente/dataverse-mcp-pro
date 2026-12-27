@@ -27,6 +27,8 @@ const WORKFLOW_CHUNK_SIZE = 25;
 const HIGH_FAILURE_MAX_SUCCESS_RATE = 80; // percent, exclusive
 const HIGH_FAILURE_MIN_RUNS = 5;
 const FAILURE_STREAK_MIN = 3;
+// No outcome yet: counting these as non-successes would flag healthy busy flows.
+const IN_FLIGHT_STATUSES = new Set(["Running", "Waiting"]);
 const SLOW_P95_MS = 300_000; // 5 minutes
 const ERROR_GROUP_TOP_N = 3;
 const ERROR_MESSAGE_EXCERPT_LEN = 150;
@@ -84,7 +86,8 @@ interface FlowTableRow {
   failed: number;
   cancelled: number;
   otherStatuses: number;
-  successRate: number;
+  /** Over finished runs only; null when none has finished. */
+  successRate: number | null;
   p50DurationMs: number;
   p95DurationMs: number;
   avgDurationMs: number;
@@ -183,10 +186,15 @@ function accumulate(rows: RawFlowRun[]): Map<string, FlowAccumulator> {
   return flows;
 }
 
+function finishedStatuses(flow: FlowAccumulator): string[] {
+  return flow.statusesNewestFirst.filter((s) => !IN_FLIGHT_STATUSES.has(s));
+}
+
 function toTableRow(flow: FlowAccumulator, flowName: string): FlowTableRow {
   const sorted = [...flow.durations].sort((a, b) => a - b);
   const n = sorted.length;
   const total = sorted.reduce((sum, d) => sum + d, 0);
+  const finished = finishedStatuses(flow).length;
   const errorGroups = [...flow.errorGroups.values()]
     .sort((a, b) => b.count - a.count)
     .slice(0, ERROR_GROUP_TOP_N);
@@ -199,7 +207,7 @@ function toTableRow(flow: FlowAccumulator, flowName: string): FlowTableRow {
     cancelled: flow.cancelled,
     otherStatuses: flow.otherStatuses,
     successRate:
-      flow.runs === 0 ? 0 : Math.round((flow.succeeded / flow.runs) * 1000) / 10,
+      finished === 0 ? null : Math.round((flow.succeeded / finished) * 1000) / 10,
     p50DurationMs: percentile(sorted, 0.5),
     p95DurationMs: percentile(sorted, 0.95),
     avgDurationMs: n === 0 ? 0 : Math.round(total / n),
@@ -210,10 +218,10 @@ function toTableRow(flow: FlowAccumulator, flowName: string): FlowTableRow {
   };
 }
 
-/** Length of the consecutive-Failed run at the newest end of the history. */
+/** Consecutive Failed runs at the newest end of the history, ignoring in-flight runs. */
 function failureStreak(flow: FlowAccumulator): number {
   let streak = 0;
-  for (const status of flow.statusesNewestFirst) {
+  for (const status of finishedStatuses(flow)) {
     if (status !== "Failed") break;
     streak += 1;
   }
@@ -225,17 +233,24 @@ function buildFlags(
   flows: Map<string, FlowAccumulator>,
 ): FlowFlag[] {
   const highFailure: FlowFlag[] = table
+    .map((row) => {
+      const flow = flows.get(row.flowId);
+      return {
+        row,
+        rate: row.successRate ?? 100,
+        finished: flow === undefined ? 0 : finishedStatuses(flow).length,
+      };
+    })
     .filter(
-      (r) =>
-        r.successRate < HIGH_FAILURE_MAX_SUCCESS_RATE && r.runs >= HIGH_FAILURE_MIN_RUNS,
+      (f) => f.rate < HIGH_FAILURE_MAX_SUCCESS_RATE && f.finished >= HIGH_FAILURE_MIN_RUNS,
     )
-    .sort((a, b) => a.successRate - b.successRate)
-    .map((r) => ({
+    .sort((a, b) => a.rate - b.rate)
+    .map(({ row: r, finished }) => ({
       flag: "high-failure-rate" as const,
       flowId: r.flowId,
       flowName: r.flowName,
       evidence:
-        `success rate ${r.successRate}% over ${r.runs} runs ` +
+        `success rate ${r.successRate}% over ${finished} runs ` +
         `(${r.failed} failed, ${r.succeeded} succeeded).`,
       recommendation:
         "Inspect the top error group and pinpoint the failing action via run " +

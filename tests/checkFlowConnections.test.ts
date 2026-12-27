@@ -330,6 +330,36 @@ describe("checkFlowConnections empty and truncated scans", () => {
   });
 });
 
+describe("checkFlowConnections reference matching", () => {
+  it("does not count a reference as used when its name only prefixes another", async () => {
+    const { client, get } = makeFakeClient();
+    const ref = (n: number, logicalName: string) => ({
+      connectionreferenceid: `ref-${n}`,
+      connectionreferencelogicalname: logicalName,
+      connectionid: `conn-${n}`,
+      _ownerid_value: null,
+    });
+    get
+      .mockResolvedValueOnce({ value: [ref(1, "contoso_sql"), ref(2, "contoso_sql_2")] })
+      .mockResolvedValueOnce({
+        value: [
+          {
+            workflowid: "flow-1",
+            name: "Flow",
+            clientdata: '{"connectionReferenceLogicalName":"contoso_sql_2"}',
+            _ownerid_value: null,
+          },
+        ],
+      });
+
+    const result = (await checkFlowConnections(client, { top: 200 })) as AuditResult;
+
+    expect(result.findings.map((f) => [f.kind, f.subject.logicalName])).toEqual([
+      ["unused-connection-reference", "contoso_sql"],
+    ]);
+  });
+});
+
 describe("checkFlowConnections input schema", () => {
   it("applies the default top and rejects out-of-bounds values", () => {
     expect(checkFlowConnectionsTool.inputSchema.parse({})).toEqual({ top: 200 });

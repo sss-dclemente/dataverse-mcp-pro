@@ -3,8 +3,7 @@
 Summarizes failed and canceled Dataverse async jobs (system jobs, the
 `asyncoperation` table) over a recent time window. Instead of dumping raw rows,
 it returns counts, groups by job name + error code (so recurring failures stand
-out), and the ten most recent individual failures — including whether a job type
-is retryable from the system jobs grid (currently workflows).
+out), and the ten most recent individual failures.
 
 Use it to answer "what background work has been failing lately and why?"
 without opening the Power Platform admin center.
@@ -37,7 +36,6 @@ without opening the Power Platform admin center.
       "name": "Sync Contacts Workflow",
       "errorCode": -2147220970,
       "count": 3,
-      "retryable": true,
       "operationType": "Workflow",
       "latestMessageExcerpt": "Unhandled exception in workflow: System.TimeoutException: The sync to the downstream contact service timed out after 120 seconds. ...",
       "latestOccurrence": "2026-07-10T11:30:00Z"
@@ -46,7 +44,6 @@ without opening the Power Platform admin center.
       "name": "Nightly Bulk Delete",
       "errorCode": null,
       "count": 2,
-      "retryable": false,
       "operationType": "Bulk Delete",
       "latestMessageExcerpt": "Job was canceled by an administrator.",
       "latestOccurrence": "2026-07-10T08:00:00Z"
@@ -60,7 +57,6 @@ without opening the Power Platform admin center.
       "status": "failed",
       "errorCode": -2147220970,
       "messageExcerpt": "Unhandled exception in workflow: System.TimeoutException: ...",
-      "retryable": true,
       "createdon": "2026-07-10T11:30:00Z",
       "completedon": "2026-07-10T11:31:00Z"
     }

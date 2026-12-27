@@ -234,7 +234,7 @@ describe("flowGovernanceReport happy path", () => {
 });
 
 describe("flowGovernanceReport state mapping", () => {
-  it("maps statecode 0/1/2, falls back to statuscode, and passes unknown codes through", async () => {
+  it("maps statecode 0/1/2 and ignores statuscode for unknown states", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-07-01T00:00:00Z"));
 
@@ -249,23 +249,13 @@ describe("flowGovernanceReport state mapping", () => {
     expect(result.totalFlows).toBe(5);
     expect(result.activated).toBe(1);
     expect(result.draft).toBe(1);
-    // statecode 2 plus the statuscode-fallback flow (statecode 7, statuscode 2).
-    expect(result.suspended).toBe(2);
+    expect(result.suspended).toBe(1);
     expect(result.managed).toBe(1);
 
-    const suspendedFindings = result.findings.filter((f) =>
-      f.issue.includes("suspended"),
-    );
-    expect(suspendedFindings).toHaveLength(2);
-    const fallback = suspendedFindings.find((f) =>
-      f.flow?.name.includes("statuscode fallback"),
-    );
-    expect(fallback?.issue).toContain("statecode 7");
-    expect(fallback?.issue).toContain("statuscode 2");
-
-    // The unknown-state flow (statecode 9, statuscode 9) is counted in
-    // totalFlows only and produces no finding.
-    expect(result.findings).toHaveLength(2);
+    // Unknown statecodes (7, 9) count in totalFlows only; statuscode 2 means
+    // Activated on workflow, so it must not read as suspended.
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]?.issue).toContain("suspended (statecode 2, statuscode 3)");
 
     // Ownerless flows are grouped as "team or unknown" without isDisabled.
     expect(result.ownerTable).toEqual([
