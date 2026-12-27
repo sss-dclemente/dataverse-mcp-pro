@@ -20,9 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `list_agents`: inventory of Copilot Studio agents with sign-in, access, tools and whose
+  connection they use, HTTP calls, knowledge, triggers and exposure flags. The agent
+  readiness skill uses it first and needs the client export only for channels and sharing.
 - `get_org_automation_settings` returns the `url` of the connected org.
 - `analyze_flow_runs` returns `runHistoryGaps`: reasons Dataverse logged for missing runs.
-
 - Claude Desktop extension: `npm run build:mcpb` packs the server and its
   dependencies into one `.mcpb` file. The org URL and optional app registration
   are entered in a form. CI builds it and boots it.

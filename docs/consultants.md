@@ -1,6 +1,6 @@
 # Consultant playbooks
 
-Twenty-three tools is too many to hold in your head on a client call. In practice a
+Twenty-four tools is too many to hold in your head on a client call. In practice a
 consultant lives on four to six of them, and which four depends on the job you
 were hired to do. This page is the routing the MCP host does not give you.
 
@@ -301,6 +301,18 @@ no usage telemetry behind it, and uninstalling a managed solution deletes its
 data. Never put it in a report as "safe to remove".
 
 **Done:** a short list of apps to ask the business about.
+
+### 6. `list_agents`
+
+Copilot Studio agents: who can talk to each one, what it reaches, and whose
+connection it uses. A tool that runs as `maker` gives every user of the agent the
+maker's access, so check the maker with `check_user_access`.
+
+**Cap:** 500 agents (`maxAgents`, default 200) and 60 seconds. `capabilities: null`
+means not assessed. Channels and sharing are not covered: ask for the admin center
+export.
+
+**Done:** a list of agents to close, fix or accept, each with an owner.
 
 ---
 

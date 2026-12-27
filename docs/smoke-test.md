@@ -30,6 +30,7 @@ about to tag.
 6. `check_user_access` on a record you know, for a user with a team role → `source: "platform"` on every right and no `explanationDisagrees`. Compare with **Check Access** in the app.
 7. `audit_roles_and_sharing` with defaults → all four sections non-null. `directShares: null` means this org refuses to list `principalobjectaccess`; read the note.
 8. `find_unused_d365_apps` with `includeInUse: true` → an app you know is used must not come back `probably-unused` or `light`.
+9. `list_agents` → open one agent in Copilot Studio and compare sign-in, tools, knowledge and triggers. `runsAs` must match each tool's credential setting. `capabilities: null` everywhere means `botcomponents` cannot be read.
 
 Do not tag and do not `npm publish` from the honesty PR. Live smoke is a human step after merge.
 

@@ -1,0 +1,128 @@
+[
+  {
+    "match": "bots?",
+    "body": {
+      "value": [
+        {
+          "botid": "00000001-0000-4000-8000-000000000000",
+          "name": "Open",
+          "schemaname": "new_open",
+          "authenticationmode": 1,
+          "accesscontrolpolicy": 0,
+          "configuration": "{\"settings\":{\"GenerativeActionsEnabled\":true},\"aISettings\":{\"useModelKnowledge\":false}}",
+          "publishedon": "2026-11-01T10:00:00Z",
+          "ismanaged": false,
+          "statecode": 0,
+          "_ownerid_value": "00000091-0000-4000-8000-000000000000"
+        },
+        {
+          "botid": "00000002-0000-4000-8000-000000000000",
+          "name": "Internal",
+          "schemaname": "new_internal",
+          "authenticationmode": 2,
+          "accesscontrolpolicy": 3,
+          "configuration": null,
+          "publishedon": "2026-11-02T10:00:00Z",
+          "ismanaged": false,
+          "statecode": 0,
+          "_ownerid_value": "00000092-0000-4000-8000-000000000000"
+        },
+        {
+          "botid": "00000003-0000-4000-8000-000000000000",
+          "name": "Draft",
+          "schemaname": "new_draft",
+          "authenticationmode": 1,
+          "accesscontrolpolicy": null,
+          "configuration": null,
+          "publishedon": null,
+          "ismanaged": false,
+          "statecode": 0,
+          "_ownerid_value": "00000091-0000-4000-8000-000000000000"
+        }
+      ]
+    }
+  },
+  {
+    "match": "systemusers?",
+    "body": {
+      "value": [
+        {
+          "systemuserid": "00000091-0000-4000-8000-000000000000",
+          "fullname": "Ana",
+          "isdisabled": false
+        },
+        {
+          "systemuserid": "00000092-0000-4000-8000-000000000000",
+          "fullname": "Old",
+          "isdisabled": true
+        }
+      ]
+    }
+  },
+  {
+    "match": "connectionreferences?",
+    "body": {
+      "value": [
+        {
+          "connectionreferencelogicalname": "Ref_Mail",
+          "connectorid": "/providers/Microsoft.PowerApps/apis/shared_office365"
+        }
+      ]
+    }
+  },
+  {
+    "match": "botcomponents?",
+    "body": {
+      "value": [
+        {
+          "name": "Send mail",
+          "componenttype": 9,
+          "data": "kind: TaskDialog\ninputs:\n  - kind: ManualTaskInput\n    propertyName: mode\n    value: x\nmodelDisplayName: T\naction:\n  kind: InvokeConnectorTaskAction\n  connectionReference: ref_mail\n  connectionProperties:\n    mode: Maker\n  operationId: SendEmailV2\n\noutputMode: All\n",
+          "_parentbotid_value": "00000001-0000-4000-8000-000000000000"
+        },
+        {
+          "name": "MCP",
+          "componenttype": 9,
+          "data": "kind: TaskDialog\nmodelDisplayName: M\naction:\n  kind: InvokeExternalAgentTaskAction\n  connectionReference: ref_mcp\n  connectionProperties:\n    mode: Invoker\n  operationDetails:\n    kind: ModelContextProtocolMetadata\n    operationId: InvokeMCP\n",
+          "_parentbotid_value": "00000001-0000-4000-8000-000000000000"
+        },
+        {
+          "name": "Search",
+          "componenttype": 9,
+          "data": "kind: AdaptiveDialog\nbeginDialog:\n  kind: OnRecognizedIntent\n  id: main\n  actions:\n    - kind: HttpRequestAction\n      id: a\n      url: =\"https://api.contoso.com/search?code=SECRET&q=\" & System.Query\n    - kind: HttpRequestAction\n      id: b\n      url: =Topic.Url\n    - kind: InvokeFlowAction\n      id: c\n      flowId: 1\n",
+          "_parentbotid_value": "00000001-0000-4000-8000-000000000000"
+        },
+        {
+          "name": "Broken",
+          "componenttype": 9,
+          "data": "garbage",
+          "_parentbotid_value": "00000001-0000-4000-8000-000000000000"
+        },
+        {
+          "name": "Handbook",
+          "componenttype": 16,
+          "data": "kind: KnowledgeSourceConfiguration\nsource:\n  kind: SharePointSearchSource\n  site: https://contoso.sharepoint.com/sites/HR?token=SECRET\n",
+          "_parentbotid_value": "00000001-0000-4000-8000-000000000000"
+        },
+        {
+          "name": "policy.pdf",
+          "componenttype": 14,
+          "data": null,
+          "_parentbotid_value": "00000001-0000-4000-8000-000000000000"
+        },
+        {
+          "name": "On new mail",
+          "componenttype": 17,
+          "data": "kind: ExternalTriggerConfiguration\ntriggerConnectionType: Office 365 Outlook\n",
+          "_parentbotid_value": "00000001-0000-4000-8000-000000000000"
+        },
+        {
+          "name": "Read rows",
+          "componenttype": 9,
+          "data": "kind: TaskDialog\ninputs:\n  - kind: ManualTaskInput\n    propertyName: mode\n    value: x\nmodelDisplayName: T\naction:\n  kind: InvokeConnectorTaskAction\n  connectionReference: ref_other\n  connectionProperties:\n    mode: Invoker\n  operationId: ListRecords\n\noutputMode: All\n",
+          "_parentbotid_value": "00000002-0000-4000-8000-000000000000"
+        }
+      ]
+    }
+  }
+]
