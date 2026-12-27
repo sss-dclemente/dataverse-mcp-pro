@@ -31,21 +31,30 @@ The 3-day clock starts when every **stop** item passes. Record the result.
    that names the vendor and covers personal data (user names, emails, sign-in
    dates), and confirm that the data processing agreement allows this
    subprocessor. Record who approved and when under
-   `data_processing_consent`. If the client refuses personal data, ask for exports with
-   emails replaced by an ID, and do not run `flow_governance_report`,
-   `check_flow_connections` or `audit_roles_and_sharing`, which return user names: mark
-   them `skipped` and use `leavers_evidence`.
+   `data_processing_consent`. If the client refuses personal data, follow **No personal
+   data** below for the whole audit.
 2. **Stop: right org.** Call `get_org_automation_settings`. It must return data, and
    `organization` must match the client. If the match is not obvious, ask. Do not
    use `ping` for this: it returns `{ok: true}` without contacting Dataverse.
 3. **Stop: read access.** `flow_governance_report` and `check_flow_connections`, or
-   `modernization_report` when names were refused,
+   `modernization_report` alone under **No personal data**,
    return data or an empty-result hint, not a privilege error. On an error, pass on
    the privileges its `hint` names.
 4. **Tools present.** Note which tools of the table below this server version has.
    For an absent tool, use its fallback.
 5. **Exports.** Tick what arrived. Missing ones do not stop the audit.
 6. **Scope in writing:** environment URL, 90-day window, contact, language (`pt` or `en`).
+
+### No personal data
+
+Applies to every later step when the client refused personal data:
+
+- Ask for all exports with names and emails replaced by an ID.
+- Never run `flow_governance_report`, `check_flow_connections` or
+  `audit_roles_and_sharing`: they return user names. Mark all three `skipped`.
+- `leavers_evidence` replaces `audit_roles_and_sharing` only. Nothing replaces the other
+  two: flow and connection ownership, stale drafts and unbound references are not
+  assessed. Say so in the summary. The script keeps those areas at Amber or worse.
 
 ## Client exports
 
@@ -66,8 +75,8 @@ Record file name, export date and the period covered.
 
 | # | Tool | Arguments | If the tool is absent |
 | --- | --- | --- | --- |
-| 1 | `flow_governance_report` | `{"staleDraftDays": 90}` | required |
-| 2 | `check_flow_connections` | `{"top": 500}` | required |
+| 1 | `flow_governance_report` | `{"staleDraftDays": 90}` | required, except under **No personal data** |
+| 2 | `check_flow_connections` | `{"top": 500}` | required, except under **No personal data** |
 | 3 | `modernization_report` | `{"top": 100}` | mark `skipped` |
 | 4 | `analyze_flow_runs` | `{"hoursBack": 336}` | mark `skipped` |
 | 5 | `find_unused_d365_apps` | `{}` | `installed_apps_evidence` |
@@ -115,7 +124,7 @@ Packages without a model-driven app are not covered.
 ## Day 3: disabled users and report
 
 Combine roles and teams of disabled users with the flows and connection references
-they own. No tool counts the records, queues or views they own: say so.
+they own. Under **No personal data**, report roles and teams by ID only. No tool counts the records, queues or views they own: say so.
 
 ## Findings and severity
 
@@ -165,10 +174,14 @@ Write `data.json`:
 - `tool`: the coverage key the evidence comes from. Say "candidate" or "indicative"
   in `evidence` where it applies. `recommendation` names an action and an owner.
 - `coverage`: every tool and export above, with `ok`, `empty`, `partial`, `skipped` or
-  `error`. All but `ok` need a `note`. **A capped or incomplete result is `partial`, never
-  `ok`:** `truncated` at any level, `flowsTruncated`, `flowsScanTruncated`,
-  `truncationNotes`, `sectionNotes`, or a section that came back `null`. Use `skipped` for the unused half of a tool and
-  fallback pair. The licence, sign-in, analytics and flow-run sources need `window`.
+  `error`. All but `ok` need a `note`. Use `skipped` for the unused half of a tool and fallback pair.
+- **A result that did not read everything is `partial`, never `ok`.** Signs, at any level
+  of the result: `truncated`, `flowsTruncated`, `flowsScanTruncated`, `actionsTruncated`,
+  `truncationNotes`, a `null` section, or a line in `notes`, `sectionNotes` or a hint
+  saying something was not read, checked, counted or scanned, or that time ran out. Not
+  signs: a note that platform steps were left out on purpose, and flags that only shorten
+  the printed list (`listTruncated`, `usersTruncated`, `columnsTruncated`, `ownTablesTruncated`).
+- The licence, sign-in, analytics and flow-run sources need `window`.
 
 Take the `report.py` block from the `dataverse-health-check` skill and save it
 unchanged. Save the block below as `audit.py` beside it and run

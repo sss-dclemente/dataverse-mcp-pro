@@ -184,10 +184,14 @@ Write `data.json`:
 - `tool`: the coverage key the evidence comes from. `recommendation` names an action
   and an owner.
 - `coverage`: every tool and input above, with `ok`, `empty`, `partial`, `skipped` or
-  `error`. All but `ok` need a `note`. **A capped or incomplete result is `partial`, never
-  `ok`:** `truncated` at any level, `flowsTruncated`, `flowsScanTruncated`,
-  `truncationNotes`, `sectionNotes`, or a section that came back `null`. Use `skipped` for the unused half of a tool and
-  fallback pair. `copilot_credit_reports` needs `window`.
+  `error`. All but `ok` need a `note`. Use `skipped` for the unused half of a tool and fallback pair.
+- **A result that did not read everything is `partial`, never `ok`.** Signs, at any level
+  of the result: `truncated`, `flowsTruncated`, `flowsScanTruncated`, `actionsTruncated`,
+  `truncationNotes`, a `null` section, or a line in `notes`, `sectionNotes` or a hint
+  saying something was not read, checked, counted or scanned, or that time ran out. Not
+  signs: a note that platform steps were left out on purpose, and flags that only shorten
+  the printed list (`listTruncated`, `usersTruncated`, `columnsTruncated`, `ownTablesTruncated`).
+- `copilot_credit_reports` needs `window`.
 
 Take the `report.py` block from the `dataverse-health-check` skill and save it
 unchanged. Save the block below as `audit.py` beside it and run
