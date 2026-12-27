@@ -30,13 +30,16 @@ The 3-day clock starts when every **stop** item passes. Record the result.
    vendor. Before the first Dataverse call or file, have written client approval
    that names the vendor and covers personal data (user names, emails, sign-in
    dates), and confirm that the data processing agreement allows this
-   subprocessor. If the client refuses names, ask for exports with emails replaced
-   by an ID, and skip the tools that return owner names. Record who approved and
-   when under `data_processing_consent`.
+   subprocessor. Record who approved and when under
+   `data_processing_consent`. If the client refuses personal data, ask for exports with
+   emails replaced by an ID, and do not run `flow_governance_report`,
+   `check_flow_connections` or `audit_roles_and_sharing`, which return user names: mark
+   them `skipped` and use `leavers_evidence`.
 2. **Stop: right org.** Call `get_org_automation_settings`. It must return data, and
    `organization` must match the client. If the match is not obvious, ask. Do not
    use `ping` for this: it returns `{ok: true}` without contacting Dataverse.
-3. **Stop: read access.** `flow_governance_report` and `check_flow_connections`
+3. **Stop: read access.** `flow_governance_report` and `check_flow_connections`, or
+   `modernization_report` when names were refused,
    return data or an empty-result hint, not a privilege error. On an error, pass on
    the privileges its `hint` names.
 4. **Tools present.** Note which tools of the table below this server version has.
@@ -162,7 +165,9 @@ Write `data.json`:
 - `tool`: the coverage key the evidence comes from. Say "candidate" or "indicative"
   in `evidence` where it applies. `recommendation` names an action and an owner.
 - `coverage`: every tool and export above, with `ok`, `empty`, `partial`, `skipped` or
-  `error`. All but `ok` need a `note`. Use `skipped` for the unused half of a tool and
+  `error`. All but `ok` need a `note`. **A capped or incomplete result is `partial`, never
+  `ok`:** `truncated` at any level, `flowsTruncated`, `flowsScanTruncated`,
+  `truncationNotes`, `sectionNotes`, or a section that came back `null`. Use `skipped` for the unused half of a tool and
   fallback pair. The licence, sign-in, analytics and flow-run sources need `window`.
 
 Take the `report.py` block from the `dataverse-health-check` skill and save it
