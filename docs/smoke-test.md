@@ -27,6 +27,9 @@ about to tag.
 3. `get_flow_runs` with defaults → same shape. `flowrun` is an elastic table (Dataverse page cap 500); this tool's `top` max is 100.
 4. `what_runs_on_table` on a table you know (e.g. `account`) → plug-in / cloud-flow / classic-workflow / business-rule sections. Cloud-flow scan cap 500 (`flowsScanTruncated` when hit).
 5. Optional: `analyze_flow_runs` — if the window has 500 runs, expect `truncated: true`. `detect_automation_loops` is definition-based **cloud-flow only** and is not a smoke step (it stays off demos until this org has shown it return). If a written request does run it, the call should settle within about a minute: `timedOut` or an error envelope, not a multi-minute hang. Plugin↔flow ping-pong is out of scope.
+6. `check_user_access` on a record you know, for a user with a team role → `source: "platform"` on every right and no `explanationDisagrees`. Compare with **Check Access** in the app.
+7. `audit_roles_and_sharing` with defaults → all four sections non-null. `directShares: null` means this org refuses to list `principalobjectaccess`; read the note.
+8. `find_unused_d365_apps` with `includeInUse: true` → an app you know is used must not come back `probably-unused` or `light`.
 
 Do not tag and do not `npm publish` from the honesty PR. Live smoke is a human step after merge.
 

@@ -20,6 +20,9 @@ import { explainTraceTool } from "./explainTrace.js";
 import { explainImportFailureTool } from "./explainImportFailure.js";
 import { analyzePluginPerformanceTool } from "./analyzePluginPerformance.js";
 import { analyzeBusinessRulesTool } from "./analyzeBusinessRules.js";
+import { checkUserAccessTool } from "./checkUserAccess.js";
+import { auditRolesAndSharingTool } from "./auditRolesAndSharing.js";
+import { findUnusedD365AppsTool } from "./findUnusedD365Apps.js";
 
 /** All tools exposed by the server. Add new tool modules here. */
 export const tools: AnyToolDefinition[] = [
@@ -44,4 +47,7 @@ export const tools: AnyToolDefinition[] = [
   getSolutionLayersTool,
   modernizationReportTool,
   analyzeBusinessRulesTool,
+  checkUserAccessTool,
+  auditRolesAndSharingTool,
+  findUnusedD365AppsTool,
 ];

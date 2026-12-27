@@ -10,7 +10,7 @@ const skill = readFileSync(
 
 test("every call in the health-check skill matches a registered tool and its schema", () => {
   const calls = [...skill.matchAll(/^\| \d+ \| `(\w+)` \| `(\{.*?\})` \|/gm)];
-  expect(calls).toHaveLength(10);
+  expect(calls).toHaveLength(12);
   for (const [, name, args] of calls) {
     const tool = tools.find((t) => t.name === name);
     expect(tool, name).toBeDefined();

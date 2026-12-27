@@ -4,7 +4,7 @@
 
 Diagnosing production problems in Dataverse / Dynamics 365 usually means firing up XrmToolBox, exporting plugin trace logs, and spelunking through raw exception blocks and `importexportxml` documents by hand: plugin failures buried in thousands of trace rows, async job graveyards in the admin center, cryptic solution import errors, Power Automate flows that fail silently, and performance mysteries with no obvious culprit — each in its own tool. This MCP server puts those diagnostics directly inside your AI assistant. Instead of raw Dataverse payloads, every tool returns structured, LLM-optimized JSON — trimmed, grouped, and annotated — so the assistant can reason about *why* something failed, not just show you that it did.
 
-It runs over stdio inside Claude Desktop, Claude Code, Grok, or any MCP host. There is no middleman: this process talks to the org Web API (v9.2) and Entra ID only. A cloud MCP host still sends tool JSON (including tool results) to the model vendor. All 21 tools are free and the source is MIT-licensed; contributions and issues are welcome.
+It runs over stdio inside Claude Desktop, Claude Code, Grok, or any MCP host. There is no middleman: this process talks to the org Web API (v9.2) and Entra ID only. A cloud MCP host still sends tool JSON (including tool results) to the model vendor. All 24 tools are free and the source is MIT-licensed; contributions and issues are welcome.
 
 ## What you can ask it
 
@@ -57,7 +57,7 @@ deletes anything in your org.
 
 ## For consultants
 
-Twenty-one tools is more than anyone routes through on a client call, and the MCP
+Twenty-four tools is more than anyone routes through on a client call, and the MCP
 host does not route for you. In practice you live on four to six, chosen by the
 job: a **go-live** that broke overnight, an **incident** in production, or an
 **assessment** you were hired to write up.
@@ -218,7 +218,7 @@ When the `CLIENT_ID` / `CLIENT_SECRET` / `TENANT_ID` trio is absent, the server 
 
 ## Tools
 
-All 21 tools are free and read-only. Each links to its own doc page with the full input table,
+All 24 tools are free and read-only. Each links to its own doc page with the full input table,
 an example call, example output, and the errors it knows how to explain.
 
 ### Plug-in and job diagnostics
@@ -256,6 +256,14 @@ an example call, example output, and the errors it knows how to explain.
 | [`modernization_report`](docs/tools/modernization_report.md) | Legacy automation inventory: active dialogs, classic workflows (sync/async), business rules footprint — with migration priorities. |
 | [`analyze_business_rules`](docs/tools/analyze_business_rules.md) | Every business rule on one table — scope (Form vs Entity), actions, columns touched — classified portable / form-only / partial, with the single plug-in step that would replace the portable part. Cap 200 rules. |
 
+### Security, access and app footprint
+
+| Tool | What it does |
+| --- | --- |
+| [`check_user_access`](docs/tools/check_user_access.md) | Why one user can or cannot act on a table or record: the platform's verdict per right, explained by roles, teams, depth, business unit, shares and column security. |
+| [`audit_roles_and_sharing`](docs/tools/audit_roles_and_sharing.md) | Org-wide sweep: System Administrator holders, roles with organization-level delete or read plus export, disabled users still holding access, direct shares by table and principal. |
+| [`find_unused_d365_apps`](docs/tools/find_unused_d365_apps.md) | Installed model-driven apps that look unused, from install history and row counts of the tables only they contain. |
+
 ### Connectivity
 
 | Tool | What it does |
@@ -274,6 +282,8 @@ These caps are in the code today:
 | `analyze_flow_runs` truncated at 500 | `analyze_flow_runs` | Single page of newest runs; when the cap is hit the payload includes `truncated: true`. |
 | `detect_automation_loops` | cloud-flow definitions only | Definition-based analysis of activated cloud flows. Plugin↔flow ping-pong is out of scope — use `analyze_plugin_performance` depth flags and `what_runs_on_table` for the plug-in side. Default scan 500 (`maxFlows` 10–1000; `truncated` when the cap is hit or a further page is left unread). Each Web API call aborts after 20s; the scan stops after 60s (`timedOut`). Definitions over 4,000,000 characters or 25,000 walked actions are skipped (`skippedOversized`). |
 | `what_runs_on_table` cloud-flow scan cap 500 | `what_runs_on_table` | Activated cloud-flow definitions are scanned client-side; `flowsScanTruncated: true` when the cap is hit. |
+| `audit_roles_and_sharing` budget and row caps | `audit_roles_and_sharing` | Stops at 60s, and at `maxShareRows` direct shares (default 20000, max 100000). A section with `truncated: true` holds lower bounds. |
+| `find_unused_d365_apps` budget 60s | `find_unused_d365_apps` | Tables not counted in time leave their app `inconclusive` or `no-signal`. Row counts are the only usage evidence. |
 
 ## Security & privacy
 

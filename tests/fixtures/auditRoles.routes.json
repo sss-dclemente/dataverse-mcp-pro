@@ -1,0 +1,428 @@
+[
+  {
+    "match": "EntityDefinitions(LogicalName='account')",
+    "body": {
+      "LogicalName": "account",
+      "Privileges": [
+        {
+          "PrivilegeId": "00000110-0000-0000-0000-000000000000",
+          "Name": "prvReadaccount",
+          "PrivilegeType": "Read"
+        },
+        {
+          "PrivilegeId": "00000111-0000-0000-0000-000000000000",
+          "Name": "prvDeleteaccount",
+          "PrivilegeType": "Delete"
+        },
+        {
+          "PrivilegeId": "00000112-0000-0000-0000-000000000000",
+          "Name": "prvWriteaccount",
+          "PrivilegeType": "Write"
+        }
+      ]
+    }
+  },
+  {
+    "match": "EntityDefinitions(LogicalName='contact')",
+    "body": {
+      "LogicalName": "contact",
+      "Privileges": [
+        {
+          "PrivilegeId": "00000120-0000-0000-0000-000000000000",
+          "Name": "prvReadcontact",
+          "PrivilegeType": "Read"
+        },
+        {
+          "PrivilegeId": "00000121-0000-0000-0000-000000000000",
+          "Name": "prvDeletecontact",
+          "PrivilegeType": "Delete"
+        },
+        {
+          "PrivilegeId": "00000122-0000-0000-0000-000000000000",
+          "Name": "prvWritecontact",
+          "PrivilegeType": "Write"
+        }
+      ]
+    }
+  },
+  {
+    "match": "EntityDefinitions(",
+    "status": 404,
+    "body": {
+      "error": {
+        "message": "not found"
+      }
+    }
+  },
+  {
+    "match": "privileges?$select=privilegeid&",
+    "body": {
+      "value": [
+        {
+          "privilegeid": "00000150-0000-0000-0000-000000000000"
+        }
+      ]
+    }
+  },
+  {
+    "match": "roleprivilegescollection?",
+    "body": {
+      "value": [
+        {
+          "roleid": "000000d1-0000-0000-0000-000000000000",
+          "privilegeid": "00000111-0000-0000-0000-000000000000",
+          "privilegedepthmask": 8
+        },
+        {
+          "roleid": "000000d2-0000-0000-0000-000000000000",
+          "privilegeid": "00000111-0000-0000-0000-000000000000",
+          "privilegedepthmask": 8
+        },
+        {
+          "roleid": "000000d1-0000-0000-0000-000000000000",
+          "privilegeid": "00000121-0000-0000-0000-000000000000",
+          "privilegedepthmask": 4
+        },
+        {
+          "roleid": "000000d3-0000-0000-0000-000000000000",
+          "privilegeid": "00000110-0000-0000-0000-000000000000",
+          "privilegedepthmask": 8
+        },
+        {
+          "roleid": "000000d3-0000-0000-0000-000000000000",
+          "privilegeid": "00000150-0000-0000-0000-000000000000",
+          "privilegedepthmask": 8
+        },
+        {
+          "roleid": "000000d4-0000-0000-0000-000000000000",
+          "privilegeid": "00000110-0000-0000-0000-000000000000",
+          "privilegedepthmask": 8
+        },
+        {
+          "roleid": "000000d4-0000-0000-0000-000000000000",
+          "privilegeid": "00000150-0000-0000-0000-000000000000",
+          "privilegedepthmask": 1
+        },
+        {
+          "roleid": "000000d9-0000-0000-0000-000000000000",
+          "privilegeid": "00000111-0000-0000-0000-000000000000",
+          "privilegedepthmask": 8
+        }
+      ]
+    }
+  },
+  {
+    "match": "roles?$select=roleid,name&$filter=_roletemplateid_value eq 627090ff-40a3-4053-8790-584edc5be201",
+    "body": {
+      "value": [
+        {
+          "roleid": "000000d9-0000-0000-0000-000000000000",
+          "name": "System Administrator",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
+          "systemuserroles_association": [
+            {
+              "systemuserid": "000000a1-0000-0000-0000-000000000000",
+              "fullname": "Ana",
+              "domainname": "ana@contoso.com",
+              "isdisabled": false,
+              "applicationid": null
+            },
+            {
+              "systemuserid": "000000a4-0000-0000-0000-000000000000",
+              "fullname": "Bot",
+              "domainname": "bot@contoso.com",
+              "isdisabled": false,
+              "applicationid": "00000aaa-0000-0000-0000-000000000000"
+            }
+          ],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
+          "teamroles_association": [
+            {
+              "teamid": "000000c1-0000-0000-0000-000000000000",
+              "name": "Admins"
+            }
+          ]
+        },
+        {
+          "roleid": "000000da-0000-0000-0000-000000000000",
+          "name": "System Administrator",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
+          "systemuserroles_association": [
+            {
+              "systemuserid": "000000a3-0000-0000-0000-000000000000",
+              "fullname": "Old",
+              "domainname": "old@contoso.com",
+              "isdisabled": true,
+              "applicationid": null
+            }
+          ],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
+          "teamroles_association": []
+        }
+      ]
+    }
+  },
+  {
+    "match": "$filter=_parentrootroleid_value eq",
+    "body": {
+      "value": [
+        {
+          "roleid": "000000d1-0000-0000-0000-000000000000",
+          "name": "Purger",
+          "_parentrootroleid_value": "000000d1-0000-0000-0000-000000000000",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
+          "systemuserroles_association": [
+            {
+              "systemuserid": "000000a3-0000-0000-0000-000000000000",
+              "fullname": "Old",
+              "domainname": "old@contoso.com",
+              "isdisabled": true,
+              "applicationid": null
+            }
+          ],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
+          "teamroles_association": []
+        },
+        {
+          "roleid": "000000d2-0000-0000-0000-000000000000",
+          "name": "Purger",
+          "_parentrootroleid_value": "000000d1-0000-0000-0000-000000000000",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
+          "systemuserroles_association": [
+            {
+              "systemuserid": "000000a2-0000-0000-0000-000000000000",
+              "fullname": "Bruno",
+              "domainname": "bruno@contoso.com",
+              "isdisabled": false,
+              "applicationid": null
+            }
+          ],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
+          "teamroles_association": []
+        },
+        {
+          "roleid": "000000d3-0000-0000-0000-000000000000",
+          "name": "Exporter",
+          "_parentrootroleid_value": "000000d3-0000-0000-0000-000000000000",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
+          "systemuserroles_association": [],
+          "teamroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teamroles_association",
+          "teamroles_association": [
+            {
+              "teamid": "000000c2-0000-0000-0000-000000000000",
+              "name": "Sales"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": "$filter=roleid eq",
+    "body": {
+      "value": [
+        {
+          "roleid": "000000d1-0000-0000-0000-000000000000",
+          "name": "Purger",
+          "_parentrootroleid_value": "000000d1-0000-0000-0000-000000000000",
+          "_roletemplateid_value": null
+        },
+        {
+          "roleid": "000000d2-0000-0000-0000-000000000000",
+          "name": "Purger",
+          "_parentrootroleid_value": "000000d1-0000-0000-0000-000000000000",
+          "_roletemplateid_value": null
+        },
+        {
+          "roleid": "000000d3-0000-0000-0000-000000000000",
+          "name": "Exporter",
+          "_parentrootroleid_value": "000000d3-0000-0000-0000-000000000000",
+          "_roletemplateid_value": null
+        },
+        {
+          "roleid": "000000d4-0000-0000-0000-000000000000",
+          "name": "Reader",
+          "_parentrootroleid_value": "000000d4-0000-0000-0000-000000000000",
+          "_roletemplateid_value": null
+        },
+        {
+          "roleid": "000000d9-0000-0000-0000-000000000000",
+          "name": "System Administrator",
+          "_parentrootroleid_value": "000000d9-0000-0000-0000-000000000000",
+          "_roletemplateid_value": "627090ff-40a3-4053-8790-584edc5be201"
+        }
+      ]
+    }
+  },
+  {
+    "match": "teams?$select=teamid,name&$filter=teamid eq 000000c1-0000-0000-0000-000000000000",
+    "body": {
+      "value": [
+        {
+          "teamid": "000000c1-0000-0000-0000-000000000000",
+          "name": "Admins",
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
+          "teammembership_association": [
+            {
+              "systemuserid": "000000a1-0000-0000-0000-000000000000",
+              "fullname": "Ana",
+              "domainname": "ana@contoso.com",
+              "isdisabled": false,
+              "applicationid": null
+            },
+            {
+              "systemuserid": "000000a2-0000-0000-0000-000000000000",
+              "fullname": "Bruno",
+              "domainname": "bruno@contoso.com",
+              "isdisabled": false,
+              "applicationid": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": "teams?$select=teamid,name&$filter=teamid eq 000000c2-0000-0000-0000-000000000000",
+    "body": {
+      "value": [
+        {
+          "teamid": "000000c2-0000-0000-0000-000000000000",
+          "name": "Sales",
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
+          "teammembership_association": [
+            {
+              "systemuserid": "000000a1-0000-0000-0000-000000000000",
+              "fullname": "Ana",
+              "domainname": "ana@contoso.com",
+              "isdisabled": false,
+              "applicationid": null
+            },
+            {
+              "systemuserid": "000000a2-0000-0000-0000-000000000000",
+              "fullname": "Bruno",
+              "domainname": "bruno@contoso.com",
+              "isdisabled": false,
+              "applicationid": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": "$filter=isdisabled eq true",
+    "body": {
+      "value": [
+        {
+          "systemuserid": "000000a3-0000-0000-0000-000000000000",
+          "fullname": "Old",
+          "domainname": "old@contoso.com",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
+          "systemuserroles_association": [
+            {
+              "name": "System Administrator"
+            },
+            {
+              "name": "Purger"
+            }
+          ],
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
+          "teammembership_association": [
+            {
+              "name": "Root",
+              "isdefault": true
+            }
+          ]
+        },
+        {
+          "systemuserid": "000000a5-0000-0000-0000-000000000000",
+          "fullname": "Team Only",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
+          "systemuserroles_association": [],
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
+          "teammembership_association": [
+            {
+              "name": "Sales",
+              "isdefault": false
+            }
+          ]
+        },
+        {
+          "systemuserid": "000000a6-0000-0000-0000-000000000000",
+          "fullname": "Clean",
+          "systemuserroles_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/systemuserroles_association",
+          "systemuserroles_association": [],
+          "teammembership_association@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/expanded/teammembership_association",
+          "teammembership_association": [
+            {
+              "name": "Root",
+              "isdefault": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": "principalobjectaccessset?page=2",
+    "body": {
+      "value": [
+        {
+          "accessrightsmask": 1,
+          "objecttypecode": 10042,
+          "principalid": "000000a3-0000-0000-0000-000000000000"
+        }
+      ]
+    }
+  },
+  {
+    "match": "principalobjectaccessset?$select=accessrightsmask,objecttypecode,principalid&$filter=accessrightsmask ne 0",
+    "body": {
+      "value": [
+        {
+          "accessrightsmask": 3,
+          "objecttypecode": "account",
+          "principalid": "000000c2-0000-0000-0000-000000000000"
+        },
+        {
+          "accessrightsmask": 65537,
+          "objecttypecode": "account",
+          "principalid": "000000c2-0000-0000-0000-000000000000"
+        },
+        {
+          "accessrightsmask": 1,
+          "objecttypecode": "account",
+          "principalid": "000000a3-0000-0000-0000-000000000000"
+        }
+      ],
+      "@odata.nextLink": "https://org.crm.dynamics.com/api/data/v9.2/principalobjectaccessset?page=2"
+    }
+  },
+  {
+    "match": "$filter=systemuserid eq",
+    "body": {
+      "value": [
+        {
+          "systemuserid": "000000a3-0000-0000-0000-000000000000",
+          "fullname": "Old",
+          "domainname": "old@contoso.com",
+          "isdisabled": true,
+          "applicationid": null
+        }
+      ]
+    }
+  },
+  {
+    "match": "teams?$select=teamid,name,teamtype",
+    "body": {
+      "value": [
+        {
+          "teamid": "000000c2-0000-0000-0000-000000000000",
+          "name": "Sales",
+          "teamtype": 1
+        }
+      ]
+    }
+  }
+]

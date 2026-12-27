@@ -1,0 +1,435 @@
+[
+  {
+    "match": "solutions?$select=solutionid",
+    "body": {
+      "value": [
+        {
+          "solutionid": "000000b0-0000-0000-0000-000000000000",
+          "uniquename": "FieldServiceApp",
+          "friendlyname": "FieldServiceApp"
+        },
+        {
+          "solutionid": "000000b1-0000-0000-0000-000000000000",
+          "uniquename": "FieldServiceCore",
+          "friendlyname": "FieldServiceCore"
+        },
+        {
+          "solutionid": "000000b2-0000-0000-0000-000000000000",
+          "uniquename": "SharedBase",
+          "friendlyname": "SharedBase"
+        },
+        {
+          "solutionid": "000000b3-0000-0000-0000-000000000000",
+          "uniquename": "SalesApp",
+          "friendlyname": "SalesApp"
+        },
+        {
+          "solutionid": "000000b4-0000-0000-0000-000000000000",
+          "uniquename": "SalesCore",
+          "friendlyname": "SalesCore"
+        },
+        {
+          "solutionid": "000000b5-0000-0000-0000-000000000000",
+          "uniquename": "VoiceApp",
+          "friendlyname": "VoiceApp"
+        },
+        {
+          "solutionid": "000000b6-0000-0000-0000-000000000000",
+          "uniquename": "FlowApp",
+          "friendlyname": "FlowApp"
+        },
+        {
+          "solutionid": "000000b7-0000-0000-0000-000000000000",
+          "uniquename": "msdyn_FlowApprovals",
+          "friendlyname": "msdyn_FlowApprovals"
+        },
+        {
+          "solutionid": "000000b8-0000-0000-0000-000000000000",
+          "uniquename": "NoTablesApp",
+          "friendlyname": "NoTablesApp"
+        }
+      ]
+    }
+  },
+  {
+    "match": "appmodules?",
+    "body": {
+      "value": [
+        {
+          "appmoduleid": "000000A0-0000-0000-0000-000000000000",
+          "name": "Field Service",
+          "uniquename": "FieldService",
+          "appmoduleroles_association": [
+            {
+              "roleid": "00000001-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        {
+          "appmoduleid": "000000A1-0000-0000-0000-000000000000",
+          "name": "Field Service Mobile",
+          "uniquename": "FieldServiceMobile",
+          "appmoduleroles_association": [
+            {
+              "roleid": "00000001-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        {
+          "appmoduleid": "000000A2-0000-0000-0000-000000000000",
+          "name": "Sales Hub",
+          "uniquename": "SalesHub",
+          "appmoduleroles_association": [
+            {
+              "roleid": "00000001-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        {
+          "appmoduleid": "000000A3-0000-0000-0000-000000000000",
+          "name": "Voice",
+          "uniquename": "Voice",
+          "appmoduleroles_association": []
+        },
+        {
+          "appmoduleid": "000000A4-0000-0000-0000-000000000000",
+          "name": "Approvals",
+          "uniquename": "Approvals",
+          "appmoduleroles_association": [
+            {
+              "roleid": "00000001-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        {
+          "appmoduleid": "000000A5-0000-0000-0000-000000000000",
+          "name": "Empty Shell",
+          "uniquename": "EmptyShell",
+          "appmoduleroles_association": [
+            {
+              "roleid": "00000001-0000-0000-0000-000000000000"
+            }
+          ]
+        },
+        {
+          "appmoduleid": "000000A6-0000-0000-0000-000000000000",
+          "name": "Custom App",
+          "uniquename": "CustomApp",
+          "appmoduleroles_association": [
+            {
+              "roleid": "00000001-0000-0000-0000-000000000000"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": "solutioncomponents?",
+    "body": {
+      "value": [
+        {
+          "objectid": "000000a0-0000-0000-0000-000000000000",
+          "componenttype": 80,
+          "_solutionid_value": "000000b0-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "000000a1-0000-0000-0000-000000000000",
+          "componenttype": 80,
+          "_solutionid_value": "000000b0-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "000000a2-0000-0000-0000-000000000000",
+          "componenttype": 80,
+          "_solutionid_value": "000000b3-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "000000a3-0000-0000-0000-000000000000",
+          "componenttype": 80,
+          "_solutionid_value": "000000b5-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "000000a4-0000-0000-0000-000000000000",
+          "componenttype": 80,
+          "_solutionid_value": "000000b6-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "000000a5-0000-0000-0000-000000000000",
+          "componenttype": 80,
+          "_solutionid_value": "000000b8-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "000000a6-0000-0000-0000-000000000000",
+          "componenttype": 80,
+          "_solutionid_value": "00000fff-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "00000200-0000-0000-0000-000000000000",
+          "componenttype": 1,
+          "_solutionid_value": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "00000201-0000-0000-0000-000000000000",
+          "componenttype": 1,
+          "_solutionid_value": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "00000207-0000-0000-0000-000000000000",
+          "componenttype": 1,
+          "_solutionid_value": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "00000202-0000-0000-0000-000000000000",
+          "componenttype": 1,
+          "_solutionid_value": "000000b2-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "00000203-0000-0000-0000-000000000000",
+          "componenttype": 1,
+          "_solutionid_value": "000000b4-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "00000204-0000-0000-0000-000000000000",
+          "componenttype": 1,
+          "_solutionid_value": "000000b4-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "00000205-0000-0000-0000-000000000000",
+          "componenttype": 1,
+          "_solutionid_value": "000000b5-0000-0000-0000-000000000000"
+        },
+        {
+          "objectid": "00000206-0000-0000-0000-000000000000",
+          "componenttype": 1,
+          "_solutionid_value": "000000b7-0000-0000-0000-000000000000"
+        }
+      ]
+    }
+  },
+  {
+    "match": "msdyn_solutionhistories?",
+    "body": {
+      "value": [
+        {
+          "msdyn_name": "FieldServiceApp",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e1-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "FieldServiceCore",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e1-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "SharedBase",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e1-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "SalesApp",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e2-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "SalesCore",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e2-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "SharedBase",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e2-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "VoiceApp",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "00000000-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "FlowApp",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e4-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "msdyn_FlowApprovals",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e4-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "NoTablesApp",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e5-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "VoiceApp",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": false,
+          "msdyn_correlationid": "000000e1-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "SalesApp",
+          "msdyn_packagename": "",
+          "msdyn_operation": 1,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e3-0000-0000-0000-000000000000"
+        },
+        {
+          "msdyn_name": "Uninstalled",
+          "msdyn_packagename": "",
+          "msdyn_operation": 0,
+          "msdyn_result": true,
+          "msdyn_correlationid": "000000e1-0000-0000-0000-000000000000"
+        }
+      ]
+    }
+  },
+  {
+    "match": "EntityDefinitions?",
+    "body": {
+      "value": [
+        {
+          "MetadataId": "00000200-0000-0000-0000-000000000000",
+          "LogicalName": "msdyn_workorder",
+          "EntitySetName": "msdyn_workorders",
+          "PrimaryIdAttribute": "msdyn_workorderid",
+          "IsCustomEntity": true,
+          "IsIntersect": false,
+          "TableType": "Standard"
+        },
+        {
+          "MetadataId": "00000201-0000-0000-0000-000000000000",
+          "LogicalName": "msdyn_agreement",
+          "EntitySetName": "msdyn_agreements",
+          "PrimaryIdAttribute": "msdyn_agreementid",
+          "IsCustomEntity": true,
+          "IsIntersect": false,
+          "TableType": "Standard"
+        },
+        {
+          "MetadataId": "00000202-0000-0000-0000-000000000000",
+          "LogicalName": "msdyn_common",
+          "EntitySetName": "msdyn_commons",
+          "PrimaryIdAttribute": "msdyn_commonid",
+          "IsCustomEntity": true,
+          "IsIntersect": false,
+          "TableType": "Standard"
+        },
+        {
+          "MetadataId": "00000203-0000-0000-0000-000000000000",
+          "LogicalName": "msdyn_forecast",
+          "EntitySetName": "msdyn_forecasts",
+          "PrimaryIdAttribute": "msdyn_forecastid",
+          "IsCustomEntity": true,
+          "IsIntersect": false,
+          "TableType": "Standard"
+        },
+        {
+          "MetadataId": "00000204-0000-0000-0000-000000000000",
+          "LogicalName": "opportunity",
+          "EntitySetName": "opportunitys",
+          "PrimaryIdAttribute": "opportunityid",
+          "IsCustomEntity": false,
+          "IsIntersect": false,
+          "TableType": "Standard"
+        },
+        {
+          "MetadataId": "00000205-0000-0000-0000-000000000000",
+          "LogicalName": "msdyn_survey",
+          "EntitySetName": "msdyn_surveys",
+          "PrimaryIdAttribute": "msdyn_surveyid",
+          "IsCustomEntity": true,
+          "IsIntersect": false,
+          "TableType": "Standard"
+        },
+        {
+          "MetadataId": "00000206-0000-0000-0000-000000000000",
+          "LogicalName": "msdyn_approval",
+          "EntitySetName": "msdyn_approvals",
+          "PrimaryIdAttribute": "msdyn_approvalid",
+          "IsCustomEntity": true,
+          "IsIntersect": false,
+          "TableType": "Standard"
+        },
+        {
+          "MetadataId": "00000207-0000-0000-0000-000000000000",
+          "LogicalName": "msdyn_virtual",
+          "EntitySetName": "msdyn_virtuals",
+          "PrimaryIdAttribute": "msdyn_virtualid",
+          "IsCustomEntity": true,
+          "IsIntersect": false,
+          "TableType": "Virtual"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveTotalRecordCount",
+    "body": {
+      "EntityRecordCountCollection": {
+        "Count": 6,
+        "IsReadOnly": false,
+        "Keys": [
+          "msdyn_workorder",
+          "msdyn_agreement",
+          "msdyn_forecast",
+          "opportunity",
+          "msdyn_survey",
+          "msdyn_approval"
+        ],
+        "Values": [
+          0,
+          0,
+          0,
+          420,
+          3,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "match": "msdyn_workorders?$select=msdyn_workorderid&$top=1",
+    "body": {
+      "value": []
+    }
+  },
+  {
+    "match": "msdyn_agreements?$select=msdyn_agreementid&$top=1",
+    "body": {
+      "value": []
+    }
+  },
+  {
+    "match": "msdyn_forecasts?$select=msdyn_forecastid&$top=1",
+    "body": {
+      "value": []
+    }
+  },
+  {
+    "match": "msdyn_approvals?$select=msdyn_approvalid&$top=1",
+    "body": {
+      "value": []
+    }
+  }
+]

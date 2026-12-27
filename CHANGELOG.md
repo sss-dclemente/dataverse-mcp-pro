@@ -14,6 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are entered in a form. CI builds it and boots it.
 - `dataverse-health-check` skill: runs the assessment tools in order and builds a
   branded Word, PDF and Excel report from a fixed template.
+- `check_user_access`: why a user can or cannot act on a table or record. The
+  verdict comes from `RetrievePrincipalAccess` or
+  `RetrieveUserPrivilegeByPrivilegeName`; the explanation covers roles, teams,
+  depth, business units, ownership, shares, hierarchy and column security.
+- `audit_roles_and_sharing`: org-wide sweep of System Administrator holders,
+  overly broad roles, disabled users with access and direct shares, with row caps
+  and a 60s budget.
+- `find_unused_d365_apps`: managed model-driven apps that look unused, from
+  solution history and row counts. No admin API.
+
+The three tools are ported from `sss-pptb` or built on it, send only `GET` requests, and
+have run against one live org.
 
 ## [0.4.0] - 2026-12-27
 
