@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Actions inside a Switch **default** branch were invisible to `what_runs_on_table`,
+  `detect_automation_loops`, `document_flow` and `explain_flow_failure`. All four now
+  share one definition reader.
+- `explain_import_failure`: missing dependencies are recognised by the documented codes
+  (`0x8004801D`, `0x80048034`, `0x8004F036`, `0x80072039`). `0x8004F036` was explained as an
+  unmanaged-layer conflict; it is InvalidDependency. `0x80048264`, the only code recognised
+  before, is not in the Microsoft reference.
+- Every Web API GET now has a 120s deadline by default, retry waits included, and the
+  client-credentials token request aborts after 30s. Only `detect_automation_loops` had one.
+- `DATAVERSE_URL` must be `https`, and is reduced to its origin, so a pasted app link works.
+- Error envelopes returned by a tool now set MCP `isError`.
+- `analyze_flow_runs`: `Running` and `Waiting` runs no longer count against `successRate`
+  (`null` when no run has finished) or hide a failure streak.
+- `analyze_plugin_performance`: `slow-sync` uses synchronous durations only, exposed as
+  `syncP95DurationMs`.
+- `check_step_config`: no rank collisions between async steps; plug-in type ids are chunked.
+- `check_flow_connections`: a reference whose name is a prefix of another is no longer
+  counted as used by the other's flows.
+- `find_stuck_jobs`: no "healthy" verdict when the 500-row page is all postponed jobs.
+- `document_table`: matches flows on `EntitySetName` from metadata instead of a guessed
+  plural, normalises the table name, and says when the 300-flow scan cap is hit.
+- `explain_flow_failure`: status codes match as whole numbers, not inside GUIDs.
+- `flow_governance_report`: dropped a `statuscode` fallback that read Activated as suspended.
+- Suspended flows show as `suspended`, not `2`, in `document_flow` and `explain_flow_failure`.
+
+### Removed
+
+- `get_failed_async_jobs`: the `retryable` field. Failed and canceled jobs are Completed, and
+  Dataverse resumes only Suspended jobs, so `true` was never right.
+
 ## [0.4.0] - 2026-10-13
 
 Prepared, not published. Tagging `v0.4.0` is a separate human step; see

@@ -37,6 +37,7 @@ interface TableRow {
   executions: number;
   p50DurationMs: number;
   p95DurationMs: number;
+  syncP95DurationMs: number;
   avgDurationMs: number;
   maxDurationMs: number;
   maxDepth: number;
@@ -173,6 +174,7 @@ describe("aggregation happy path", () => {
       executions: 8,
       p50DurationMs: 1200,
       p95DurationMs: 2600,
+      syncP95DurationMs: 2600,
       avgDurationMs: 1375,
       maxDurationMs: 2600,
       maxDepth: 1,
@@ -190,6 +192,7 @@ describe("aggregation happy path", () => {
       executions: 4,
       p50DurationMs: 100,
       p95DurationMs: 300,
+      syncP95DurationMs: 300,
       avgDurationMs: 150,
       maxDurationMs: 300,
       maxDepth: 5,
@@ -207,6 +210,7 @@ describe("aggregation happy path", () => {
       executions: 5,
       p50DurationMs: 70,
       p95DurationMs: 90,
+      syncP95DurationMs: 0,
       avgDurationMs: 70,
       maxDurationMs: 90,
       maxDepth: 1,
@@ -254,6 +258,21 @@ describe("aggregation happy path", () => {
     expect(nPlusOne.recommendation).toContain("ExecuteMultiple");
   });
 
+  it("does not raise slow-sync when only the async executions are slow", async () => {
+    const row = (mode: number, performanceexecutionduration: number) => ({
+      typename: "P",
+      messagename: "Update",
+      mode,
+      performanceexecutionduration,
+      depth: 1,
+    });
+    const { client } = fakeClient({ value: [row(0, 50), row(1, 9000)] });
+    const result = (await analyzePluginPerformance(client, parseInput())) as ResultShape;
+    expect(result.table?.[0]?.p95DurationMs).toBe(9000);
+    expect(result.table?.[0]?.syncP95DurationMs).toBe(50);
+    expect(result.flags).toEqual([]);
+  });
+
   it("produces no flags for a fast, shallow, async-only group", async () => {
     const { client } = fakeClient(cleanFixture);
     const result = (await analyzePluginPerformance(client, parseInput())) as ResultShape;
@@ -269,6 +288,7 @@ describe("aggregation happy path", () => {
       executions: 3,
       p50DurationMs: 20,
       p95DurationMs: 30,
+      syncP95DurationMs: 0,
       avgDurationMs: 20,
       maxDurationMs: 30,
       maxDepth: 1,

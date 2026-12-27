@@ -176,8 +176,6 @@ function parseJobData(data: string): ParsedJobData {
 // Error-code knowledge table
 // ---------------------------------------------------------------------------
 
-const MISSING_DEPENDENCY_CODE = "0x80048264";
-
 interface KnownErrorCode {
   /** Lowercased hex error code as it appears in the result node. */
   code: string;
@@ -188,17 +186,6 @@ interface KnownErrorCode {
 // Extensible knowledge table mapping Dataverse import error codes to
 // plain-language causes and advice. Codes are stored lowercased.
 const ERROR_CODE_TABLE: KnownErrorCode[] = [
-  // Missing dependency: the component references another component (entity,
-  // attribute, option set, web resource, ...) that is absent from the target org.
-  {
-    code: MISSING_DEPENDENCY_CODE,
-    cause:
-      "The component references another component that is not present in the " +
-      "target environment (missing dependency).",
-    advice:
-      "Import or update the solution that provides the missing component before " +
-      "importing this solution.",
-  },
   // Solution/component version incompatible: the target org already holds a
   // newer (or otherwise incompatible) version than the one being imported.
   {
@@ -209,17 +196,6 @@ const ERROR_CODE_TABLE: KnownErrorCode[] = [
     advice:
       "Align the versions — export a higher solution version from the source " +
       "environment, or apply the changes as an update instead of a fresh import.",
-  },
-  // Managed/unmanaged layer conflict: an unmanaged customization layer on the
-  // component blocks the incoming managed change.
-  {
-    code: "0x8004f036",
-    cause:
-      "The component exists in an unmanaged customization layer that blocks the " +
-      "incoming managed change.",
-    advice:
-      "Remove the unmanaged layer from the component (see solution layers in the " +
-      "maker portal) or merge the customization into the solution, then re-import.",
   },
   // Duplicate name: a different component with the same schema name already
   // exists in the target environment.
@@ -245,12 +221,31 @@ const ERROR_CODE_TABLE: KnownErrorCode[] = [
   },
 ];
 
+// Codes and names per the Dataverse web service error code reference:
+// https://learn.microsoft.com/power-apps/developer/data-platform/reference/web-service-error-codes
+const MISSING_DEPENDENCY_CODES = new Set([
+  "0x8004801d", // ImportMissingDependenciesError
+  "0x80048034", // ImportDependencySolutionError
+  "0x8004f036", // InvalidDependency
+  "0x80072039", // MissingDependencyFound
+]);
+const MISSING_DEPENDENCY = {
+  cause:
+    "The component references another component that is not present in the " +
+    "target environment (missing dependency).",
+  advice:
+    "Import or update the solution that provides the missing component before " +
+    "importing this solution.",
+};
+
 // Patterns used to pull the missing component's name out of a missing-dependency
 // errortext, e.g. "Missing component: contoso_gadget." or
 // 'The dependent component "contoso_gadget" does not exist'.
 const MISSING_NAME_RES = [
   /missing component[:\s]+["']?([\w][\w .-]*?)["']?(?:[.,;]|$)/i,
   /dependent component ["']([^"']+)["']/i,
+  // InvalidDependency: "The Entity component contoso_gadget (Id=...) does not exist."
+  /component (\S.*?) \(Id=[^)]*\) does not exist/i,
 ];
 
 // Pattern for the providing solution when the errortext names it, e.g.
@@ -296,8 +291,10 @@ interface EnrichedFailure {
 }
 
 function enrichFailure(failure: ParsedFailure): EnrichedFailure {
-  const known = ERROR_CODE_TABLE.find((entry) => entry.code === failure.errorCode);
-  const isDependency = failure.errorCode === MISSING_DEPENDENCY_CODE;
+  const isDependency = MISSING_DEPENDENCY_CODES.has(failure.errorCode);
+  const known = isDependency
+    ? MISSING_DEPENDENCY
+    : ERROR_CODE_TABLE.find((entry) => entry.code === failure.errorCode);
   const { missing, providedBy } = isDependency
     ? extractMissingDependency(failure.errorText)
     : { missing: undefined, providedBy: undefined };
@@ -338,11 +335,15 @@ function buildResolutionOrder(enriched: EnrichedFailure[]): string[] {
     let step: string;
     let bucket: string[];
     if (entry.isDependency) {
-      const missing = entry.missing ?? entry.component.schemaName;
+      // Never name the failing component as the missing one: it is the dependent.
+      const missing =
+        entry.missing !== undefined
+          ? `'${entry.missing}'`
+          : `what ${entry.component.componentType} '${entry.component.schemaName}' depends on`;
       step =
         entry.providedBy !== undefined
-          ? `Import or update solution '${entry.providedBy}' which provides '${missing}'.`
-          : `Import or update the solution that provides '${missing}'.`;
+          ? `Import or update solution '${entry.providedBy}' which provides ${missing}.`
+          : `Import or update the solution that provides ${missing}.`;
       bucket = dependencySteps;
     } else {
       step = `Fix ${entry.component.componentType} '${entry.component.schemaName}': ${entry.component.advice ?? entry.component.cause}`;
@@ -469,7 +470,7 @@ export const explainImportFailureTool = defineTool({
   description:
     "Incident lane — solution import failed. Explain why a Dataverse solution import failed: reads the import job's " +
     "result XML, lists each failed component with a plain-language cause " +
-    "(missing dependencies, version conflicts, unmanaged layers, duplicates, " +
+    "(missing dependencies, version conflicts, duplicates, " +
     "SQL errors) and builds a dependencies-first resolution order. Scope by " +
     "import job id or solution unique name (latest import).",
   inputSchema,

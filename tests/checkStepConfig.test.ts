@@ -199,6 +199,41 @@ describe("analyzeStepConfig by pluginTypeName", () => {
   });
 });
 
+describe("analyzeStepConfig scope", () => {
+  it("does not report rank collisions between async steps", async () => {
+    const fixture = loadFixture<{ value: Array<{ mode: number }> }>(
+      "stepConfig.steps.rankCollision.json",
+    );
+    const { client, get } = makeFakeClient();
+    get
+      .mockResolvedValueOnce(loadFixture("stepConfig.pluginTypes.json"))
+      .mockResolvedValueOnce({ value: fixture.value.map((s) => ({ ...s, mode: 1 })) });
+
+    const result = (await analyzeStepConfig(client, {
+      pluginTypeName: "Contoso.Plugins.ContactPlugin",
+    })) as AnalysisResult;
+
+    expect(result.stepsAnalyzed).toBe(2);
+    expect(result.findings).toEqual([]);
+  });
+
+  it("chunks plug-in type ids so a broad match keeps the filter short", async () => {
+    const { client, get } = makeFakeClient();
+    get
+      .mockResolvedValueOnce({
+        value: Array.from({ length: 26 }, (_, i) => ({ plugintypeid: `type-${i}` })),
+      })
+      .mockResolvedValue({ value: [] });
+
+    await analyzeStepConfig(client, { pluginTypeName: "Contoso" });
+
+    expect(get).toHaveBeenCalledTimes(3);
+    const ids = (index: number) =>
+      (callArgs(get, index)[1].filter?.match(/_plugintypeid_value eq /g) ?? []).length;
+    expect([ids(1), ids(2)]).toEqual([25, 1]);
+  });
+});
+
 describe("analyzeStepConfig by solutionName", () => {
   it("resolves solution, components (type 92) and steps in chunks of 25 ids", async () => {
     const { client, get } = makeFakeClient();

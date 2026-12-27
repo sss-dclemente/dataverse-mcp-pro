@@ -136,8 +136,9 @@ The `table` is sorted by `failed` descending, then `runs` descending.
 Percentiles use nearest-rank over each flow's sorted non-null durations; runs
 without a recorded duration (e.g. still running or cancelled early) are dropped
 from the duration distribution, and a flow with no recorded durations reports
-0 for all duration statistics. `successRate` is `succeeded / runs * 100`
-rounded to one decimal. `errorGroups` lists the flow's top 3 clusters of failed
+0 for all duration statistics. `successRate` is `succeeded / finished runs *
+100` rounded to one decimal; `Running` and `Waiting` runs have no outcome yet
+and are left out, and it is `null` when no run has finished. `errorGroups` lists the flow's top 3 clusters of failed
 runs grouped by error code plus the first 150 characters of the error message,
 sorted by count. A run whose flow cannot be resolved in `workflows` gets
 `flowName: "unknown"`. When exactly 500 rows come back the payload includes
@@ -147,8 +148,8 @@ complete picture.
 Flags are ordered `high-failure-rate`, then `failure-streak`, then `slow-p95`
 (worst first within each kind):
 
-- **high-failure-rate** — success rate below 80% across at least 5 runs.
-- **failure-streak** — the flow's 3 or more most recent runs all failed,
+- **high-failure-rate** — success rate below 80% across at least 5 finished runs.
+- **failure-streak** — the flow's 3 or more most recent finished runs all failed,
   which usually points at a systemic break (expired connection, bad flow
   edit) rather than data-dependent errors.
 - **slow-p95** — p95 duration above 300000 ms (5 minutes).

@@ -8,6 +8,7 @@ import {
   getDefaultClient,
   type DataverseClient,
 } from "../dataverse/client.js";
+import { asRecord, asString, childGroups, type JsonRecord } from "./flowDefinition.js";
 
 const DOCS_URL =
   "https://learn.microsoft.com/power-automate/dataverse/create-update-delete-trigger";
@@ -100,18 +101,6 @@ interface RawWorkflow {
   clientdata?: string | null;
 }
 
-type JsonRecord = Record<string, unknown>;
-
-function asRecord(value: unknown): JsonRecord | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : null;
-}
-
-function asString(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
-}
-
 /**
  * Naive singular form of a Dataverse entity-set name so trigger tables
  * ("account") and write targets ("accounts") compare equal:
@@ -165,23 +154,6 @@ function triggerHasFiltering(node: JsonRecord, parameters: JsonRecord): boolean 
   const runtimeConditions =
     asRecord(node["runtimeConfiguration"])?.["conditions"];
   return Array.isArray(runtimeConditions) && runtimeConditions.length > 0;
-}
-
-/** Child action maps of a container node: own actions, If else branch, Switch cases. */
-function childGroups(node: JsonRecord): JsonRecord[] {
-  const groups: JsonRecord[] = [];
-  const own = asRecord(node["actions"]);
-  if (own !== null) groups.push(own);
-  const elseActions = asRecord(asRecord(node["else"])?.["actions"]);
-  if (elseActions !== null) groups.push(elseActions);
-  const cases = asRecord(node["cases"]);
-  if (cases !== null) {
-    for (const caseValue of Object.values(cases)) {
-      const caseActions = asRecord(asRecord(caseValue)?.["actions"]);
-      if (caseActions !== null) groups.push(caseActions);
-    }
-  }
-  return groups;
 }
 
 interface WalkBudget {

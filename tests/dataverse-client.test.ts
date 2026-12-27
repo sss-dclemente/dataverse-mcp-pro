@@ -53,6 +53,22 @@ describe("configFromEnv", () => {
     expect(config.url).toBe("https://org.crm.dynamics.com");
   });
 
+  it("keeps only the origin of a pasted app link", () => {
+    const config = configFromEnv({
+      DATAVERSE_URL: "https://org.crm.dynamics.com/main.aspx?appid=1",
+    });
+    expect(config.url).toBe("https://org.crm.dynamics.com");
+  });
+
+  it.each(["http://org.crm.dynamics.com", "org.crm.dynamics.com"])(
+    "rejects %s: a bearer token only travels over https",
+    (url) => {
+      expect(() => configFromEnv({ DATAVERSE_URL: url })).toThrowError(
+        /DATAVERSE_URL must be an https URL/,
+      );
+    },
+  );
+
   it("omits optional properties that are not set", () => {
     const config = configFromEnv({ DATAVERSE_URL: "https://org.crm.dynamics.com" });
     expect("clientId" in config).toBe(false);
@@ -212,6 +228,15 @@ describe("get", () => {
     const [calledUrl, init] = firstCall(fetchMock);
     expect(calledUrl).toBe("https://org.crm.dynamics.com/api/data/v9.2/workflows");
     expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("applies a default deadline when the caller sets none", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const fetchMock = vi.fn(async () => jsonResponse({ value: [] }));
+    await createDataverseClient(CONFIG, asFetch(fetchMock), tokenProvider).get("workflows");
+    expect(timeout).toHaveBeenCalledWith(120_000);
+    expect(firstCall(fetchMock)[1].signal).toBeInstanceOf(AbortSignal);
+    timeout.mockRestore();
   });
 
   it("does not sleep out a long Retry-After once the deadline has passed", async () => {

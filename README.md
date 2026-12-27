@@ -203,7 +203,7 @@ is captured to `~/.grok/logs/mcp/dataverse-ops.stderr.log`). Use `.grok/config.t
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DATAVERSE_URL` | Yes | Your org URL, e.g. `https://yourorg.crm.dynamics.com`. |
+| `DATAVERSE_URL` | Yes | Your org URL, e.g. `https://yourorg.crm.dynamics.com`. Must be `https`; anything after the host is ignored. |
 | `CLIENT_ID` | No | App registration client ID. Set together with `CLIENT_SECRET` and `TENANT_ID` for client-credentials auth. |
 | `CLIENT_SECRET` | No | App registration client secret (part of the client-credentials trio). |
 | `TENANT_ID` | No | Entra ID tenant ID (part of the client-credentials trio). |

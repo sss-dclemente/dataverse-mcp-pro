@@ -62,6 +62,8 @@ interface TableRow {
   executions: number;
   p50DurationMs: number;
   p95DurationMs: number;
+  /** p95 of the synchronous executions alone; 0 when there are none. */
+  syncP95DurationMs: number;
   avgDurationMs: number;
   maxDurationMs: number;
   maxDepth: number;
@@ -90,6 +92,7 @@ interface GroupAccumulator {
   pluginType: string;
   messageName: string;
   durations: number[];
+  syncDurations: number[];
   depthSum: number;
   maxDepth: number;
   sync: number;
@@ -109,6 +112,7 @@ function buildTable(rows: RawPerfTrace[]): TableRow[] {
         pluginType,
         messageName,
         durations: [],
+        syncDurations: [],
         depthSum: 0,
         maxDepth: 0,
         sync: 0,
@@ -119,12 +123,16 @@ function buildTable(rows: RawPerfTrace[]): TableRow[] {
     }
     // Missing duration means the platform recorded no measurement; count it as 0
     // rather than dropping the execution from the distribution.
-    group.durations.push(row.performanceexecutionduration ?? 0);
+    const duration = row.performanceexecutionduration ?? 0;
+    group.durations.push(duration);
     const depth = row.depth ?? 0;
     group.depthSum += depth;
     if (depth > group.maxDepth) group.maxDepth = depth;
     if (row.mode === 1) group.async += 1;
-    else group.sync += 1;
+    else {
+      group.sync += 1;
+      group.syncDurations.push(duration);
+    }
     if (typeof row.primaryentity === "string" && row.primaryentity !== "") {
       group.entities.add(row.primaryentity);
     }
@@ -142,6 +150,10 @@ function buildTable(rows: RawPerfTrace[]): TableRow[] {
       executions: n,
       p50DurationMs: percentile(sorted, 0.5),
       p95DurationMs: percentile(sorted, 0.95),
+      syncP95DurationMs: percentile(
+        group.syncDurations.sort((a, b) => a - b),
+        0.95,
+      ),
       avgDurationMs: n === 0 ? 0 : Math.round(total / n),
       maxDurationMs: sorted[n - 1] ?? 0,
       maxDepth: group.maxDepth,
@@ -245,14 +257,14 @@ function dominantMessage(counts: Map<string, number>): string {
 
 function buildFlags(table: TableRow[], rows: RawPerfTrace[]): PerfFlag[] {
   const slowSync: PerfFlag[] = table
-    .filter((g) => g.p95DurationMs > SLOW_SYNC_P95_MS && g.syncExecutions > 0)
-    .sort((a, b) => b.p95DurationMs - a.p95DurationMs)
+    .filter((g) => g.syncP95DurationMs > SLOW_SYNC_P95_MS)
+    .sort((a, b) => b.syncP95DurationMs - a.syncP95DurationMs)
     .map((g) => ({
       flag: "slow-sync" as const,
       pluginType: g.pluginType,
       messageName: g.messageName,
       evidence:
-        `p95 duration ${g.p95DurationMs} ms with ${g.syncExecutions} ` +
+        `p95 duration ${g.syncP95DurationMs} ms with ${g.syncExecutions} ` +
         "synchronous execution(s) blocking the calling operation.",
       recommendation:
         "Move heavy work to an asynchronous step, trim the queries the plug-in " +

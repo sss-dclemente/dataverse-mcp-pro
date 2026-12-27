@@ -24,7 +24,7 @@
       "workflowid": "bbbbbbbb-0000-0000-0000-000000000003",
       "name": "Suspended by statecode",
       "statecode": 2,
-      "statuscode": 2,
+      "statuscode": 3,
       "createdon": "2026-01-01T00:00:00Z",
       "modifiedon": "2026-06-01T00:00:00Z",
       "_ownerid_value": null,
@@ -32,7 +32,7 @@
     },
     {
       "workflowid": "bbbbbbbb-0000-0000-0000-000000000004",
-      "name": "Suspended by statuscode fallback",
+      "name": "Unknown statecode, activated statuscode",
       "statecode": 7,
       "statuscode": 2,
       "createdon": "2026-01-01T00:00:00Z",

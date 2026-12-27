@@ -6,13 +6,17 @@ Explains why a Dataverse solution import failed. Reads the import job record
 
 - every failed component with its type, schema name, error code, a truncated
   error text excerpt, and a **plain-language cause** from a built-in error-code
-  knowledge table (missing dependencies, incompatible versions, unmanaged layer
-  conflicts, duplicate names, generic SQL errors);
+  knowledge table (missing dependencies, incompatible versions,
+  duplicate names, generic SQL errors);
 - for missing-dependency failures, the missing component and — when the error
   text names it — the solution that **provides** it (`providedBy`);
 - a `resolutionOrder`: deduplicated plain-language steps with all
   missing-dependency fixes **first**, followed by the remaining component fixes
   in file order.
+
+Missing-dependency codes, per the
+[web service error code reference](https://learn.microsoft.com/power-apps/developer/data-platform/reference/web-service-error-codes):
+`0x8004801D`, `0x80048034`, `0x8004F036` and `0x80072039`.
 
 Unknown error codes fall back to the first 300 characters of the raw error text
 as the cause. Warnings are counted (`warningCount`) but do not appear as failed
@@ -56,7 +60,7 @@ At least one of the two inputs is required. If both are provided,
     {
       "componentType": "entity",
       "schemaName": "contoso_widget",
-      "errorCode": "0x80048264",
+      "errorCode": "0x8004801d",
       "errorText": "The dependent component Entity \"contoso_gadget\" does not exist. Missing component: contoso_gadget. The missing component is provided by solution \"Contoso Base\" & must be installed first.",
       "cause": "The component references another component that is not present in the target environment (missing dependency).",
       "advice": "Import or update solution 'Contoso Base' first — it provides 'contoso_gadget'.",
@@ -66,14 +70,14 @@ At least one of the two inputs is required. If both are provided,
       "componentType": "webresource",
       "schemaName": "contoso_/scripts/main.js",
       "errorCode": "0x8004f036",
-      "errorText": "An unmanaged layer exists for web resource \"contoso_/scripts/main.js\" & blocks the managed import.",
-      "cause": "The component exists in an unmanaged customization layer that blocks the incoming managed change.",
-      "advice": "Remove the unmanaged layer from the component (see solution layers in the maker portal) or merge the customization into the solution, then re-import."
+      "errorText": "The Entity component contoso_theme (Id=66666666-0000-0000-0000-000000000001) does not exist. Failure trying to associate it with WebResource (Id=33333333-0000-0000-0000-000000000001) as a dependency. Missing dependency lookup type = PrimaryNameLookup.",
+      "cause": "The component references another component that is not present in the target environment (missing dependency).",
+      "advice": "Import or update the solution that provides the missing component before importing this solution."
     }
   ],
   "resolutionOrder": [
     "Import or update solution 'Contoso Base' which provides 'contoso_gadget'.",
-    "Fix webresource 'contoso_/scripts/main.js': Remove the unmanaged layer from the component (see solution layers in the maker portal) or merge the customization into the solution, then re-import."
+    "Import or update the solution that provides 'contoso_theme'."
   ]
 }
 ```

@@ -88,6 +88,7 @@ describe("document_table input schema", () => {
     expect(documentTableTool.inputSchema.safeParse({}).success).toBe(false);
     const parsed = documentTableTool.inputSchema.parse({ table: "account" });
     expect(parsed.includeAutomation).toBe(true);
+    expect(documentTableTool.inputSchema.parse({ table: " Account " }).table).toBe("account");
     expect(
       documentTableTool.inputSchema.safeParse({ table: "" }).success,
     ).toBe(false);
@@ -313,6 +314,33 @@ describe("documentTable automation isolation", () => {
       "prvReadSdkMessageProcessingStep missing",
     );
     expect(result.markdown).toContain("Plug-in step summary unavailable");
+  });
+});
+
+describe("documentTable cloud flows", () => {
+  it("matches the metadata entity set name and reports a capped scan", async () => {
+    const { client, get } = makeFakeClient();
+    const flow = (entityname: string) => ({
+      name: entityname,
+      clientdata: JSON.stringify({ entityname }),
+    });
+    get
+      .mockResolvedValueOnce({ LogicalName: "contoso_staff", EntitySetName: "contoso_staffset" })
+      .mockResolvedValueOnce({ value: [] })
+      .mockResolvedValueOnce({
+        value: [
+          flow("contoso_staffset"),
+          ...Array.from({ length: 299 }, () => flow("contacts")),
+        ],
+      });
+
+    const result = (await documentTable(client, {
+      table: "contoso_staff",
+      includeAutomation: true,
+    })) as DocumentResult;
+
+    expect(result.automation?.cloudFlows).toEqual({ count: 1, names: ["contoso_staffset"] });
+    expect(result.sectionNotes?.[0]).toContain("capped at 300");
   });
 });
 

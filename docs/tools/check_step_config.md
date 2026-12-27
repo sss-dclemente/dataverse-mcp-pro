@@ -8,8 +8,8 @@ and non-deterministic behavior:
   on every column change).
 - **medium** — synchronous `Create`/`Update` steps on high-volume entities
   (`activitypointer`, `annotation`).
-- **medium** — rank collisions: two or more steps sharing message + entity +
-  stage + rank, so their relative execution order is not guaranteed.
+- **medium** — rank collisions: two or more synchronous steps sharing message +
+  entity + stage + rank, so their relative execution order is not guaranteed.
 - **low** — `Update`/`Delete` steps without a pre-image (comparing old vs new
   values requires one).
 

@@ -14,13 +14,17 @@ export function errorEnvelope(
   return envelope;
 }
 
+export function isErrorEnvelope(value: unknown): value is ErrorEnvelope {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "error" in value &&
+    typeof value.error === "string"
+  );
+}
+
 export function toErrorEnvelope(err: unknown): ErrorEnvelope {
-  if (
-    typeof err === "object" &&
-    err !== null &&
-    "error" in err &&
-    typeof (err as { error: unknown }).error === "string"
-  ) {
+  if (isErrorEnvelope(err)) {
     const shaped = err as { error: string; hint?: unknown; docsUrl?: unknown };
     return errorEnvelope(shaped.error, {
       ...(typeof shaped.hint === "string" ? { hint: shaped.hint } : {}),

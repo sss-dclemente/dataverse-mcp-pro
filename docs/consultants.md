@@ -127,8 +127,8 @@ it is noise.
 `explain_import_failure`
 
 Reads the import job's result XML and returns each failed component with a
-plain-language cause — missing dependencies, version conflicts, unmanaged
-layers, duplicates, SQL errors — plus a dependencies-first resolution order.
+plain-language cause — missing dependencies, version conflicts,
+duplicates, SQL errors — plus a dependencies-first resolution order.
 
 **Done:** you know which component to fix first.
 

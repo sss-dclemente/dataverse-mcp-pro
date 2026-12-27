@@ -15,7 +15,7 @@ export interface QueryOptions {
   top?: number;
   orderby?: string;
   expand?: string;
-  /** Abort the Web API call (including 429/503 retry waits) after this many milliseconds. */
+  /** Abort the Web API call (including 429/503 retry waits) after this many milliseconds (default 120000). */
   timeoutMs?: number;
   /** Reject before buffering a success body larger than this. Error bodies are unchanged. */
   maxBytes?: number;
@@ -74,7 +74,15 @@ export function configFromEnv(
       "Missing required environment variable DATAVERSE_URL (e.g. https://yourorg.crm.dynamics.com)",
     );
   }
-  const config: DataverseConfig = { url: rawUrl.trim().replace(/\/+$/, "") };
+  // Origin only: a pasted app link (/main.aspx?...) would break both the API
+  // path and the token scope. https only: every request carries a bearer token.
+  const parsedUrl = URL.canParse(rawUrl.trim()) ? new URL(rawUrl.trim()) : undefined;
+  if (parsedUrl?.protocol !== "https:") {
+    throw new Error(
+      "DATAVERSE_URL must be an https URL (e.g. https://yourorg.crm.dynamics.com)",
+    );
+  }
+  const config: DataverseConfig = { url: parsedUrl.origin };
   // Blank values are treated as absent: .env templates and CI often declare these
   // vars empty, and a half-filled client-credentials set must fall back to
   // DefaultAzureCredential rather than post empty strings to Entra ID.
@@ -87,6 +95,10 @@ export function configFromEnv(
   return config;
 }
 
+// Applied when a caller sets no timeoutMs, so no tool can wait without bound.
+// Long enough for the full 429 retry sequence (3 waits of at most 30s).
+const DEFAULT_TIMEOUT_MS = 120_000;
+const TOKEN_TIMEOUT_MS = 30_000;
 const TOKEN_EXPIRY_SKEW_MS = 60_000;
 const MAX_429_RETRIES = 3;
 const DEFAULT_RETRY_AFTER_S = 2;
@@ -140,8 +152,12 @@ async function acquireClientCredentialsToken(
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: body.toString(),
+      signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
     },
-  );
+  ).catch((err: unknown) => {
+    if (!isAbortOrTimeout(err)) throw err;
+    throw new Error(`Token request to Entra ID timed out after ${TOKEN_TIMEOUT_MS}ms`);
+  });
   if (!res.ok) {
     // Deliberately not including the response body: it can echo request details.
     throw new Error(`Token request to Entra ID failed (HTTP ${res.status})`);
@@ -326,17 +342,16 @@ export function createDataverseClient(
 
   async function get<T>(entitySetOrPath: string, options?: QueryOptions): Promise<T> {
     const url = buildUrl(entitySetOrPath, options);
-    const timeoutMs = options?.timeoutMs;
+    const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     const maxBytes = options?.maxBytes;
-    const signal = timeoutMs !== undefined ? AbortSignal.timeout(timeoutMs) : undefined;
+    const signal = AbortSignal.timeout(timeoutMs);
     try {
       const headers = await authHeaders();
-      if (signal?.aborted === true) throw signal.reason;
-      const res = await fetchWithRetry(() => {
-        const init: RequestInit = { method: "GET", headers };
-        if (signal !== undefined) init.signal = signal;
-        return fetchImpl(url, init);
-      }, signal);
+      if (signal.aborted) throw signal.reason;
+      const res = await fetchWithRetry(
+        () => fetchImpl(url, { method: "GET", headers, signal }),
+        signal,
+      );
       if (!res.ok) throw await toHttpError(res);
       if (res.status === 204) return undefined as T;
       if (maxBytes !== undefined) {
@@ -346,10 +361,7 @@ export function createDataverseClient(
       }
       return (await res.json()) as T;
     } catch (err) {
-      if (
-        timeoutMs !== undefined &&
-        (signal?.aborted === true || isAbortOrTimeout(err))
-      ) {
+      if (signal.aborted || isAbortOrTimeout(err)) {
         throw new DataverseTimeoutError(timeoutMs);
       }
       throw err;

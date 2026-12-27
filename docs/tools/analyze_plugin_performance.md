@@ -38,6 +38,7 @@ Part of the free, open-source tool set — no license key required.
       "executions": 8,
       "p50DurationMs": 1200,
       "p95DurationMs": 2600,
+      "syncP95DurationMs": 2600,
       "avgDurationMs": 1375,
       "maxDurationMs": 2600,
       "maxDepth": 1,
@@ -52,6 +53,7 @@ Part of the free, open-source tool set — no license key required.
       "executions": 4,
       "p50DurationMs": 100,
       "p95DurationMs": 300,
+      "syncP95DurationMs": 300,
       "avgDurationMs": 150,
       "maxDurationMs": 300,
       "maxDepth": 5,
@@ -66,6 +68,7 @@ Part of the free, open-source tool set — no license key required.
       "executions": 5,
       "p50DurationMs": 70,
       "p95DurationMs": 90,
+      "syncP95DurationMs": 0,
       "avgDurationMs": 70,
       "maxDurationMs": 90,
       "maxDepth": 1,
@@ -110,8 +113,8 @@ picture.
 
 Flags are ordered `slow-sync`, then `deep-cascade`, then `n-plus-one`:
 
-- **slow-sync** — the group's p95 exceeds 2000 ms and it has synchronous
-  executions that block the calling operation.
+- **slow-sync** — the p95 of the group's synchronous executions alone
+  (`syncP95DurationMs`) exceeds 2000 ms; those block the calling operation.
 - **deep-cascade** — the group reached execution depth 4 or more, indicating
   plug-ins triggering each other.
 - **n-plus-one** — the same plug-in type fired more than 3 times within a

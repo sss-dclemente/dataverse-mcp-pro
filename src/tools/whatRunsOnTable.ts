@@ -7,6 +7,7 @@ import {
   getDefaultClient,
   type DataverseClient,
 } from "../dataverse/client.js";
+import { asRecord, childGroups, type JsonRecord } from "./flowDefinition.js";
 
 const DOCS_URL =
   "https://learn.microsoft.com/power-apps/developer/data-platform/best-practices/business-logic/";
@@ -118,14 +119,6 @@ interface RawFlow {
   clientdata?: string | null;
 }
 
-type JsonRecord = Record<string, unknown>;
-
-function asRecord(value: unknown): JsonRecord | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : null;
-}
-
 /** Logical name plus the naive plural entity-set form flows often use. */
 function tableNameForms(table: string): Set<string> {
   const plural = table.endsWith("y")
@@ -147,23 +140,6 @@ function parametersReferenceTable(node: JsonRecord, names: Set<string>): boolean
   return false;
 }
 
-/** Child action maps of a container node: own actions, If else branch, Switch cases. */
-function childActionGroups(node: JsonRecord): JsonRecord[] {
-  const groups: JsonRecord[] = [];
-  const own = asRecord(node["actions"]);
-  if (own !== null) groups.push(own);
-  const elseActions = asRecord(asRecord(node["else"])?.["actions"]);
-  if (elseActions !== null) groups.push(elseActions);
-  const cases = asRecord(node["cases"]);
-  if (cases !== null) {
-    for (const caseValue of Object.values(cases)) {
-      const caseActions = asRecord(asRecord(caseValue)?.["actions"]);
-      if (caseActions !== null) groups.push(caseActions);
-    }
-  }
-  return groups;
-}
-
 function anyActionReferencesTable(
   record: JsonRecord,
   names: Set<string>,
@@ -174,7 +150,7 @@ function anyActionReferencesTable(
     const node = asRecord(value);
     if (node === null) continue;
     if (parametersReferenceTable(node, names)) return true;
-    for (const group of childActionGroups(node)) {
+    for (const group of childGroups(node)) {
       if (anyActionReferencesTable(group, names, depth + 1)) return true;
     }
   }

@@ -17,6 +17,7 @@ const MARKDOWN_MAX_CHARS = 8000;
 const MARKDOWN_COLUMN_ROWS = 100;
 const STEP_TOP_COUNT = 10;
 const FLOW_NAME_CAP = 15;
+const FLOW_SCAN_CAP = 300;
 // Keep OData $filter clauses well below URL-length limits when expanding
 // message-filter ids into `id eq guid or ...` chains.
 const FILTER_ID_CHUNK_SIZE = 25;
@@ -27,6 +28,8 @@ const WORKFLOW_TYPE_DEFINITION = 1;
 const inputSchema = z.object({
   table: z
     .string()
+    .trim()
+    .toLowerCase()
     .min(1)
     .describe(
       "Logical name of the table to document (singular lowercase, e.g. " +
@@ -104,6 +107,7 @@ interface RawKey {
 interface RawEntityMetadata {
   LogicalName?: string;
   SchemaName?: string;
+  EntitySetName?: string | null;
   DisplayName?: RawLabel | null;
   Description?: RawLabel | null;
   PrimaryIdAttribute?: string;
@@ -284,12 +288,6 @@ async function summarizePluginSteps(
   };
 }
 
-function naivePlural(name: string): string {
-  if (name.endsWith("y")) return `${name.slice(0, -1)}ies`;
-  if (name.endsWith("s")) return `${name}es`;
-  return `${name}s`;
-}
-
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -302,26 +300,27 @@ interface RawFlow {
 
 async function summarizeCloudFlows(
   client: Pick<DataverseClient, "get">,
-  table: string,
-): Promise<CloudFlowSummary> {
+  names: string[],
+): Promise<CloudFlowSummary & { scanTruncated: boolean }> {
   const res = await client.get<ListResponse<RawFlow>>("workflows", {
     select: ["workflowid", "name", "clientdata"],
     filter:
       `category eq ${CLOUD_FLOW_CATEGORY} and ` +
       `type eq ${WORKFLOW_TYPE_DEFINITION} and statecode eq 1`,
-    top: 300,
+    top: FLOW_SCAN_CAP,
   });
   // Substring heuristic: Dataverse-connector nodes carry the target table in
   // an "entityname"-suffixed parameter key (e.g. subscriptionRequest/entityname
   // for triggers, plural entity set for list/create actions).
   const pattern = new RegExp(
-    `entityname"\\s*:\\s*"(?:${escapeRegExp(table)}|${escapeRegExp(naivePlural(table))})"`,
+    `entityname"\\s*:\\s*"(?:${names.map(escapeRegExp).join("|")})"`,
     "i",
   );
   const matching = res.value.filter(
     (w) => typeof w.clientdata === "string" && pattern.test(w.clientdata),
   );
   return {
+    scanTruncated: res.value.length === FLOW_SCAN_CAP,
     count: matching.length,
     names: matching
       .slice(0, FLOW_NAME_CAP)
@@ -444,6 +443,7 @@ const ENTITY_SELECT = [
   "DisplayName",
   "LogicalName",
   "SchemaName",
+  "EntitySetName",
   "Description",
   "PrimaryIdAttribute",
   "PrimaryNameAttribute",
@@ -529,12 +529,21 @@ export async function documentTable(
     if (input.includeAutomation) {
       automation = {};
       try {
-        automation.pluginSteps = await summarizePluginSteps(client, input.table);
+        automation.pluginSteps = await summarizePluginSteps(client, table.logicalName);
       } catch (err) {
         sectionNotes.push(`Plug-in step summary unavailable: ${errMessage(err)}`);
       }
       try {
-        automation.cloudFlows = await summarizeCloudFlows(client, input.table);
+        const { scanTruncated, ...cloudFlows } = await summarizeCloudFlows(
+          client,
+          [table.logicalName, meta.EntitySetName ?? table.logicalName],
+        );
+        automation.cloudFlows = cloudFlows;
+        if (scanTruncated) {
+          sectionNotes.push(
+            `Cloud flow scan capped at ${FLOW_SCAN_CAP} activated flows; more may reference this table.`,
+          );
+        }
       } catch (err) {
         sectionNotes.push(`Cloud flow summary unavailable: ${errMessage(err)}`);
       }

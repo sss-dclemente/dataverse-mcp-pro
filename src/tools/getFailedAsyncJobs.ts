@@ -14,10 +14,6 @@ const STATUS_CANCELED = 32;
 const MAX_ROWS = 500;
 const EXCERPT_MAX_CHARS = 300;
 
-// Operation types whose jobs can be resumed/retried from the system jobs grid
-// (10 = Workflow). Data-driven so more types can be added as they are verified.
-const RETRYABLE_OPERATION_TYPES = new Set([10]);
-
 // Documented asyncoperation operationtype values; anything else is surfaced
 // as the raw numeric value.
 const OPERATION_TYPE_LABELS: Record<number, string> = {
@@ -66,7 +62,6 @@ interface FailureGroup {
   name: string | null;
   errorCode: number | null;
   count: number;
-  retryable: boolean;
   operationType: string;
   latestMessageExcerpt?: string;
   latestOccurrence: string | null;
@@ -75,12 +70,6 @@ interface FailureGroup {
 function operationTypeLabel(operationtype: number | null | undefined): string {
   if (operationtype === null || operationtype === undefined) return "unknown";
   return OPERATION_TYPE_LABELS[operationtype] ?? String(operationtype);
-}
-
-function isRetryable(operationtype: number | null | undefined): boolean {
-  return operationtype !== null && operationtype !== undefined
-    ? RETRYABLE_OPERATION_TYPES.has(operationtype)
-    : false;
 }
 
 function messageExcerpt(row: AsyncOperationRow): string | undefined {
@@ -146,7 +135,6 @@ export async function queryFailedAsyncJobs(
         name: row.name ?? null,
         errorCode: row.errorcode ?? null,
         count: 1,
-        retryable: isRetryable(row.operationtype),
         operationType: operationTypeLabel(row.operationtype),
         ...(excerpt !== undefined ? { latestMessageExcerpt: excerpt } : {}),
         latestOccurrence: row.createdon ?? null,
@@ -163,7 +151,6 @@ export async function queryFailedAsyncJobs(
         status: row.statuscode === STATUS_CANCELED ? "canceled" : "failed",
         errorCode: row.errorcode ?? null,
         ...(excerpt !== undefined ? { messageExcerpt: excerpt } : {}),
-        retryable: isRetryable(row.operationtype),
         createdon: row.createdon ?? null,
         completedon: row.completedon ?? null,
       };
@@ -194,7 +181,7 @@ export async function queryFailedAsyncJobs(
 export const getFailedAsyncJobs = defineTool({
   name: "get_failed_async_jobs",
   description:
-    "Incident lane — jobs piling up: what already died. Summarizes failed and canceled Dataverse async jobs (system jobs) over a recent window: counts, groups by job name + error code with retryability, and the most recent individual failures.",
+    "Incident lane — jobs piling up: what already died. Summarizes failed and canceled Dataverse async jobs (system jobs) over a recent window: counts, groups by job name + error code, and the most recent individual failures.",
   inputSchema,
   handler: async (input) => queryFailedAsyncJobs(getDefaultClient(), input),
 });

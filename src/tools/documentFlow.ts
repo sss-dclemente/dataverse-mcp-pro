@@ -7,6 +7,7 @@ import {
   getDefaultClient,
   type DataverseClient,
 } from "../dataverse/client.js";
+import { asRecord, asString, childGroups, flowStateLabel, type JsonRecord } from "./flowDefinition.js";
 
 const DOCS_URL =
   "https://learn.microsoft.com/power-automate/dataverse/cloud-flow-run-metadata";
@@ -67,18 +68,6 @@ interface RawWorkflow {
   createdon?: string | null;
   modifiedon?: string | null;
   _ownerid_value?: string | null;
-}
-
-type JsonRecord = Record<string, unknown>;
-
-function asRecord(value: unknown): JsonRecord | null {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as JsonRecord)
-    : null;
-}
-
-function asString(value: unknown): string | null {
-  return typeof value === "string" && value !== "" ? value : null;
 }
 
 interface ConnectorDoc {
@@ -196,23 +185,6 @@ function mapTriggers(raw: unknown): TriggerDoc[] {
   return out;
 }
 
-/** Child action maps of a container node: own actions, If else branch, Switch cases. */
-function childGroups(node: JsonRecord): JsonRecord[] {
-  const groups: JsonRecord[] = [];
-  const own = asRecord(node["actions"]);
-  if (own !== null) groups.push(own);
-  const elseActions = asRecord(asRecord(node["else"])?.["actions"]);
-  if (elseActions !== null) groups.push(elseActions);
-  const cases = asRecord(node["cases"]);
-  if (cases !== null) {
-    for (const caseValue of Object.values(cases)) {
-      const caseActions = asRecord(asRecord(caseValue)?.["actions"]);
-      if (caseActions !== null) groups.push(caseActions);
-    }
-  }
-  return groups.filter((group) => Object.keys(group).length > 0);
-}
-
 interface WalkState {
   actions: ActionDoc[];
   truncated: boolean;
@@ -227,7 +199,9 @@ function walkActions(record: JsonRecord, depth: number, state: WalkState): void 
     }
     const node = asRecord(value) ?? {};
     const type = asString(node["type"]) ?? "unknown";
-    const groups = childGroups(node);
+    const groups = childGroups(node).filter(
+      (group) => Object.keys(group).length > 0,
+    );
 
     if (depth >= MAX_ACTION_DEPTH && groups.length > 0) {
       state.actions.push({
@@ -256,17 +230,6 @@ function walkActions(record: JsonRecord, depth: number, state: WalkState): void 
     for (const group of groups) {
       walkActions(group, depth + 1, state);
     }
-  }
-}
-
-function stateLabel(statecode: number | null | undefined): string {
-  switch (statecode) {
-    case 0:
-      return "draft";
-    case 1:
-      return "activated";
-    default:
-      return String(statecode ?? "unknown");
   }
 }
 
@@ -479,7 +442,7 @@ export async function documentFlow(
       id: raw.workflowid ?? null,
       name: raw.name ?? "(unnamed flow)",
       ...(description !== null ? { description } : {}),
-      state: stateLabel(raw.statecode),
+      state: flowStateLabel(raw.statecode),
       createdon: raw.createdon ?? null,
       modifiedon: raw.modifiedon ?? null,
     };
