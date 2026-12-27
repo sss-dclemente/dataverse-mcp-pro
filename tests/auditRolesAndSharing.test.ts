@@ -47,6 +47,11 @@ describe("sweep", () => {
     expect(admins.items[3].isDisabled).toBe(true);
   });
 
+  it("never returns user names (UPNs), even if the org sends them", async () => {
+    expect(JSON.stringify(routes)).toContain("domainname");
+    expect(JSON.stringify(await run())).not.toMatch(/userName|domainname|@contoso/);
+  });
+
   it("flags global Delete, and global Read only together with export", async () => {
     const { broadRoles, notes } = await run();
     // Reader (Read without global export) and System Administrator are not listed.

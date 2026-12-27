@@ -13,6 +13,8 @@ import {
 const TRACING_DOCS_URL =
   "https://learn.microsoft.com/power-apps/developer/data-platform/logging-tracing";
 
+const ORG_URL = "https://contoso.crm4.dynamics.com";
+
 function loadFixture(name: string): unknown {
   return JSON.parse(
     readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"),
@@ -27,6 +29,7 @@ const emptyFixture = loadFixture("orgSettings.empty.json");
 
 interface ResultShape {
   organization?: string | null;
+  url?: string;
   pluginTraceLog?: { setting: string; hint: string; docsUrl?: string };
   auditing?: {
     enabled?: boolean;
@@ -45,14 +48,14 @@ function fakeClient(result: unknown) {
   const get = vi.fn(
     async (_path: string, _options?: QueryOptions): Promise<unknown> => result,
   );
-  return { get, client: { get } as unknown as Pick<DataverseClient, "get"> };
+  return { get, client: { get, url: ORG_URL } as unknown as Pick<DataverseClient, "get" | "url"> };
 }
 
 function throwingClient(err: unknown) {
   const get = vi.fn(async (_path: string, _options?: QueryOptions): Promise<unknown> => {
     throw err;
   });
-  return { get, client: { get } as unknown as Pick<DataverseClient, "get"> };
+  return { get, client: { get, url: ORG_URL } as unknown as Pick<DataverseClient, "get" | "url"> };
 }
 
 describe("input schema", () => {
@@ -170,6 +173,7 @@ describe("missing optional columns (older orgs)", () => {
 
     expect(result.error).toBeUndefined();
     expect(result.organization).toBe("Contoso Legacy");
+    expect(result.url).toBe(ORG_URL);
     // plugintracelogsetting absent from the row: whole section omitted.
     expect(result).not.toHaveProperty("pluginTraceLog");
     expect(result.auditing).toEqual({ enabled: true });

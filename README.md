@@ -4,7 +4,7 @@
 
 Diagnosing production problems in Dataverse / Dynamics 365 usually means firing up XrmToolBox, exporting plugin trace logs, and spelunking through raw exception blocks and `importexportxml` documents by hand: plugin failures buried in thousands of trace rows, async job graveyards in the admin center, cryptic solution import errors, Power Automate flows that fail silently, and performance mysteries with no obvious culprit — each in its own tool. This MCP server puts those diagnostics directly inside your AI assistant. Instead of raw Dataverse payloads, every tool returns structured, LLM-optimized JSON — trimmed, grouped, and annotated — so the assistant can reason about *why* something failed, not just show you that it did.
 
-It runs over stdio inside Claude Desktop, Claude Code, Grok, or any MCP host. There is no middleman: this process talks to the org Web API (v9.2) and Entra ID only. A cloud MCP host still sends tool JSON (including tool results) to the model vendor. All 24 tools are free and the source is MIT-licensed; contributions and issues are welcome.
+It runs over stdio inside Claude Desktop, Claude Code, Grok, or any MCP host. There is no middleman: this process talks to the org Web API (v9.2) and Entra ID only. A cloud MCP host still sends tool JSON (including tool results) to the model vendor. All 23 tools are free and the source is MIT-licensed; contributions and issues are welcome.
 
 ## What you can ask it
 
@@ -23,13 +23,10 @@ language. A few things it answers end to end:
   `explain_flow_failure` for the failed-action guess and known patterns (expired connections,
   throttling, timeouts).
 
-**When something is slow or looping**
+**When something is slow or piling up**
 
 - *"Which plug-ins are slowing down saves on account?"* → `analyze_plugin_performance` returns a
   p50/p95 table split by sync vs async and flags slow sync steps, deep cascades and N+1 firing.
-- *"Is anything looping?"* → `detect_automation_loops` looks for trigger→write cycles between
-  **cloud flows** (self-loops and 2–3 flow cycles), with filtering-attribute evidence. It is
-  definition-based and cloud-flow only; plugin↔flow ping-pong is out of scope.
 - *"Are jobs piling up?"* → `find_stuck_jobs` for the waiting/in-progress backlog,
   `get_failed_async_jobs` for what already died.
 
@@ -57,7 +54,7 @@ deletes anything in your org.
 
 ## For consultants
 
-Twenty-four tools is more than anyone routes through on a client call, and the MCP
+Twenty-three tools is more than anyone routes through on a client call, and the MCP
 host does not route for you. In practice you live on four to six, chosen by the
 job: a **go-live** that broke overnight, an **incident** in production, or an
 **assessment** you were hired to write up.
@@ -68,15 +65,8 @@ step, and where each result stops being trustworthy. It also covers the thing
 that derails live calls most often: an empty result with a hint is usually a
 switch turned off, not a broken tool.
 
-Two cautions it makes explicit. `what_runs_on_table` maps **one table**, not a
-whole environment, and caps its cloud-flow scan at 500. And
-`detect_automation_loops` is not a demo path. An earlier build timed out after
-840s on a real org that had only one activated cloud flow: the list query
-selected `clientdata` and the client had no deadline, so the hang is not a
-volume problem and lowering `maxFlows` does not fix a call that does not
-return. The tool now reads definitions one at a time under a 20s request
-deadline and a 60s scan budget (`timedOut` / `skippedOversized` when a guard
-fires). Wait until you have seen that return on the org in front of you.
+One caution it makes explicit: `what_runs_on_table` maps **one table**, not a
+whole environment, and caps its cloud-flow scan at 500.
 
 ## How this relates to Microsoft's Dataverse MCP server
 
@@ -218,7 +208,7 @@ When the `CLIENT_ID` / `CLIENT_SECRET` / `TENANT_ID` trio is absent, the server 
 
 ## Tools
 
-All 24 tools are free and read-only. Each links to its own doc page with the full input table,
+All 23 tools are free and read-only. Each links to its own doc page with the full input table,
 an example call, example output, and the errors it knows how to explain.
 
 ### Plug-in and job diagnostics
@@ -250,7 +240,6 @@ an example call, example output, and the errors it knows how to explain.
 | Tool | What it does |
 | --- | --- |
 | [`what_runs_on_table`](docs/tools/what_runs_on_table.md) | Plug-in steps, cloud flows (trigger vs action), classic workflows and business rules registered on one table — in one view. Cloud-flow scan cap 500. |
-| [`detect_automation_loops`](docs/tools/detect_automation_loops.md) | Suspected trigger→write cycles between cloud flows (self-loops and 2–3 flow cycles), with filtering-attribute evidence. Definition-based cloud-flow only. |
 | [`document_table`](docs/tools/document_table.md) | Table documentation from metadata: columns, relationships, keys and attached automation, plus ready-to-share markdown. |
 | [`get_solution_layers`](docs/tools/get_solution_layers.md) | Solution layering for one component — who overwrote it, and whether an unmanaged Active layer is sitting on top and blocking solution updates. |
 | [`modernization_report`](docs/tools/modernization_report.md) | Legacy automation inventory: active dialogs, classic workflows (sync/async), business rules footprint — with migration priorities. |
@@ -280,7 +269,6 @@ These caps are in the code today:
 | --- | --- | --- |
 | `flowrun` elastic page 500 | Dataverse `flowrun` table | Elastic tables serve at most 500 rows per page. `get_flow_runs` stays inside this (`top` max 100). |
 | `analyze_flow_runs` truncated at 500 | `analyze_flow_runs` | Single page of newest runs; when the cap is hit the payload includes `truncated: true`. |
-| `detect_automation_loops` | cloud-flow definitions only | Definition-based analysis of activated cloud flows. Plugin↔flow ping-pong is out of scope — use `analyze_plugin_performance` depth flags and `what_runs_on_table` for the plug-in side. Default scan 500 (`maxFlows` 10–1000; `truncated` when the cap is hit or a further page is left unread). Each Web API call aborts after 20s; the scan stops after 60s (`timedOut`). Definitions over 4,000,000 characters or 25,000 walked actions are skipped (`skippedOversized`). |
 | `what_runs_on_table` cloud-flow scan cap 500 | `what_runs_on_table` | Activated cloud-flow definitions are scanned client-side; `flowsScanTruncated: true` when the cap is hit. |
 | `audit_roles_and_sharing` budget and row caps | `audit_roles_and_sharing` | Stops at 60s, and at `maxShareRows` direct shares (default 20000, max 100000). A section with `truncated: true` holds lower bounds. |
 | `find_unused_d365_apps` budget 60s | `find_unused_d365_apps` | Tables not counted in time leave their app `inconclusive` or `no-signal`. Row counts are the only usage evidence. |

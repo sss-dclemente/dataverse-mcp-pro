@@ -154,7 +154,7 @@ describe("query construction", () => {
     const { get, client } = sequencedClient(emptyFixture);
     await analyzeFlowRuns(client, parseInput());
 
-    expect(get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(2);
     const [path, options] = callAt(get, 0);
     expect(path).toBe("flowruns");
     expect(options.select).toEqual([
@@ -180,7 +180,7 @@ describe("query construction", () => {
     const { get, client } = sequencedClient(emptyFixture);
     await analyzeFlowRuns(client, parseInput({ hoursBack: 24, flowId: FLOW_A }));
 
-    expect(get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(2);
     const [, options] = callAt(get, 0);
     expect(options.filter).toBe(
       `starttime ge 2026-07-09T12:00:00.000Z and _workflow_value eq ${FLOW_A}`,
@@ -242,7 +242,7 @@ describe("aggregation happy path", () => {
     expect(result.table).toHaveLength(4);
 
     // One flowruns page + one workflows name-resolution call (4 ids < 25).
-    expect(get).toHaveBeenCalledTimes(2);
+    expect(get).toHaveBeenCalledTimes(3);
     const [wfPath, wfOptions] = callAt(get, 1);
     expect(wfPath).toBe("workflows");
     expect(wfOptions.select).toEqual(["workflowid", "name"]);
@@ -490,7 +490,7 @@ describe("flow name resolution chunking", () => {
     );
     const result = (await analyzeFlowRuns(client, parseInput())) as ResultShape;
 
-    expect(get).toHaveBeenCalledTimes(3);
+    expect(get).toHaveBeenCalledTimes(4);
     const [path1, options1] = callAt(get, 1);
     const [path2, options2] = callAt(get, 2);
     expect(path1).toBe("workflows");
@@ -513,11 +513,11 @@ describe("flow name resolution chunking", () => {
 
 describe("empty result", () => {
   it("returns a zeroed payload with the solution-aware-flows hint and docsUrl", async () => {
-    const { get, client } = sequencedClient(emptyFixture);
+    const { get, client } = sequencedClient(emptyFixture, { value: [] });
     const result = (await analyzeFlowRuns(client, parseInput())) as ResultShape;
 
     // No name-resolution call for an empty window.
-    expect(get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(2);
     expect(result).toEqual({
       windowHours: 72,
       totalRuns: 0,
@@ -526,7 +526,63 @@ describe("empty result", () => {
       flags: [],
       hint: "No cloud-flow runs found in the window. Dataverse run history covers solution-aware flows.",
       docsUrl: DOCS_URL,
+      runHistoryGaps: [],
     });
+  });
+});
+
+describe("run history gaps", () => {
+  const event = (eventcode: string, createdon: string) => ({ eventcode, createdon });
+
+  it("groups flowevent rows by code, env-wide even when flowId is given", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-10T12:00:00.000Z"));
+    const { get, client } = sequencedClient(emptyFixture, {
+      value: [
+        event("IngestionRateDataLoss", "2026-07-10T09:00:00Z"),
+        event("TtlSettingEqual0", "2026-07-09T09:00:00Z"),
+        event("IngestionRateDataLoss", "2026-07-08T09:00:00Z"),
+      ],
+    });
+    const result = (await analyzeFlowRuns(client, parseInput({ flowId: FLOW_A }))) as Record<
+      string,
+      unknown
+    >;
+    expect(callAt(get, 1)).toEqual([
+      "flowevents",
+      {
+        select: ["eventcode", "createdon"],
+        filter:
+          "eventtype eq 'FlowRunIngestion' and " +
+          "(completedon eq null or completedon ge 2026-07-07T12:00:00.000Z)",
+        orderby: "createdon desc",
+        top: 100,
+      },
+    ]);
+    expect(result["runHistoryGaps"]).toEqual([
+      {
+        eventCode: "IngestionRateDataLoss",
+        count: 2,
+        firstAt: "2026-07-08T09:00:00Z",
+        lastAt: "2026-07-10T09:00:00Z",
+      },
+      {
+        eventCode: "TtlSettingEqual0",
+        count: 1,
+        firstAt: "2026-07-09T09:00:00Z",
+        lastAt: "2026-07-09T09:00:00Z",
+      },
+    ]);
+    expect(result["runHistoryNote"]).toContain("recorded runs only");
+  });
+
+  it("keeps the analysis and reports null when flowevents cannot be read", async () => {
+    const { get, client } = sequencedClient(happyFixture, happyWorkflowsFixture);
+    get.mockRejectedValueOnce(new DataverseHttpError(403, "missing prvReadflowevent"));
+    const result = (await analyzeFlowRuns(client, parseInput())) as Record<string, unknown>;
+    expect(result["totalRuns"]).toBe(17);
+    expect(result["runHistoryGaps"]).toBeNull();
+    expect(result["runHistoryNote"]).toContain("prvReadflowevent");
   });
 });
 

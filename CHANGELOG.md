@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- `detect_automation_loops`. No playbook or skill used it and it was banned from demos and
+  triage. `what_runs_on_table` still shows, per table, the flows that trigger on it and the
+  flows that write to it. Cycles across 2 or 3 flows are no longer detected.
+- `userName` (UPN) from `audit_roles_and_sharing`: tool results reach the model vendor.
+
+### Changed
+
+- Tool results are compact JSON instead of indented.
+
 ### Added
+
+- `get_org_automation_settings` returns the `url` of the connected org.
+- `analyze_flow_runs` returns `runHistoryGaps`: reasons Dataverse logged for missing runs.
 
 - Claude Desktop extension: `npm run build:mcpb` packs the server and its
   dependencies into one `.mcpb` file. The org URL and optional app registration

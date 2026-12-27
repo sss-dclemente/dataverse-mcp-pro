@@ -17,8 +17,6 @@ export interface QueryOptions {
   expand?: string;
   /** Abort the Web API call (including 429/503 retry waits) after this many milliseconds (default 120000). */
   timeoutMs?: number;
-  /** Reject before buffering a success body larger than this. Error bodies are unchanged. */
-  maxBytes?: number;
 }
 
 export class DataverseTimeoutError extends Error {
@@ -28,16 +26,6 @@ export class DataverseTimeoutError extends Error {
     super(`Dataverse request timed out after ${timeoutMs}ms`);
     this.name = "DataverseTimeoutError";
     this.timeoutMs = timeoutMs;
-  }
-}
-
-export class DataversePayloadTooLargeError extends Error {
-  readonly maxBytes: number;
-
-  constructor(maxBytes: number) {
-    super(`Dataverse response exceeded ${maxBytes} bytes`);
-    this.name = "DataversePayloadTooLargeError";
-    this.maxBytes = maxBytes;
   }
 }
 
@@ -224,47 +212,6 @@ async function fetchWithRetry(
   }
 }
 
-/** Buffer a success body only up to maxBytes. A slow or huge clientdata blob must not be read whole. */
-async function readCappedText(
-  res: Response,
-  maxBytes: number,
-  signal?: AbortSignal,
-): Promise<string> {
-  const reader = res.body?.getReader();
-  if (reader === undefined) {
-    const text = await res.text();
-    if (new TextEncoder().encode(text).byteLength > maxBytes) {
-      throw new DataversePayloadTooLargeError(maxBytes);
-    }
-    return text;
-  }
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    for (;;) {
-      if (signal?.aborted === true) throw signal.reason;
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (value === undefined || value.byteLength === 0) continue;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel();
-        throw new DataversePayloadTooLargeError(maxBytes);
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const buf = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    buf.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new TextDecoder().decode(buf);
-}
-
 async function toHttpError(res: Response): Promise<DataverseHttpError> {
   let text = "";
   try {
@@ -343,7 +290,6 @@ export function createDataverseClient(
   async function get<T>(entitySetOrPath: string, options?: QueryOptions): Promise<T> {
     const url = buildUrl(entitySetOrPath, options);
     const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    const maxBytes = options?.maxBytes;
     const signal = AbortSignal.timeout(timeoutMs);
     try {
       const headers = await authHeaders();
@@ -354,11 +300,6 @@ export function createDataverseClient(
       );
       if (!res.ok) throw await toHttpError(res);
       if (res.status === 204) return undefined as T;
-      if (maxBytes !== undefined) {
-        const text = await readCappedText(res, maxBytes, signal);
-        if (text.trim() === "") return undefined as T;
-        return JSON.parse(text) as T;
-      }
       return (await res.json()) as T;
     } catch (err) {
       if (signal.aborted || isAbortOrTimeout(err)) {
@@ -368,5 +309,5 @@ export function createDataverseClient(
     }
   }
 
-  return { get };
+  return { get, url: config.url };
 }

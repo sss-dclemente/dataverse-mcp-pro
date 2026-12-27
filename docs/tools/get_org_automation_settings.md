@@ -7,6 +7,9 @@ is off, `get_plugin_traces`, `explain_trace` and `analyze_plugin_performance`
 will return nothing no matter how broken the plug-in is, and if auditing is off
 there is no field-change history to consult.
 
+`url` is the org this server is connected to. Compare it with the client before an
+assessment: the display name alone can be the same in two environments.
+
 ## Inputs
 
 None — the tool takes an empty object.
@@ -22,6 +25,7 @@ None — the tool takes an empty object.
 ```json
 {
   "organization": "Contoso Production",
+  "url": "https://contoso.crm4.dynamics.com",
   "pluginTraceLog": {
     "setting": "all",
     "hint": "Plug-in trace logging is set to All: every execution is captured — full visibility, but trace storage counts against org capacity; consider Exception for steady state."
@@ -46,6 +50,7 @@ unknown values are returned as their numeric string. When the setting is
 ```json
 {
   "organization": "Contoso Dev",
+  "url": "https://contoso-dev.crm4.dynamics.com",
   "pluginTraceLog": {
     "setting": "off",
     "hint": "Plug-in trace logging is off: get_plugin_traces, explain_trace and analyze_plugin_performance will return nothing. Enable it under Settings > Administration > System Settings > Customization > \"Enable logging to plug-in trace log\" (or set plugintracelogsetting to 1/Exception or 2/All).",

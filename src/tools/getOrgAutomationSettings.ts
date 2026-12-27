@@ -85,7 +85,7 @@ function traceSettingHint(setting: string): string {
 }
 
 export async function queryOrgAutomationSettings(
-  client: Pick<DataverseClient, "get">,
+  client: Pick<DataverseClient, "get" | "url">,
 ): Promise<unknown> {
   try {
     // There is exactly one organization row per environment.
@@ -105,7 +105,10 @@ export async function queryOrgAutomationSettings(
     }
 
     const hints: string[] = [];
-    const result: Record<string, unknown> = { organization: org.name ?? null };
+    const result: Record<string, unknown> = {
+      organization: org.name ?? null,
+      url: client.url,
+    };
 
     // Older orgs may omit columns entirely — spread conditionally, never crash.
     if (org.plugintracelogsetting != null) {
@@ -169,7 +172,7 @@ export async function queryOrgAutomationSettings(
 export const getOrgAutomationSettings = defineTool({
   name: "get_org_automation_settings",
   description:
-    "Go-live step 2: check the switches before chasing ghosts. Reads the org-level switches the other diagnostics tools depend on: plug-in trace log " +
+    "Go-live step 2: check the switches before chasing ghosts. Returns the org name and URL this server is connected to, and reads the org-level switches the other diagnostics tools depend on: plug-in trace log " +
     "setting (off/exception/all), auditing configuration (enabled, retention, read/user-access " +
     "audit) and cloud-flow run history retention. Use this first to verify the switches before you chase ghosts.",
   inputSchema,

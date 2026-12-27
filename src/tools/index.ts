@@ -10,7 +10,6 @@ import { explainFlowFailureTool } from "./explainFlowFailure.js";
 import { checkFlowConnectionsTool } from "./checkFlowConnections.js";
 import { flowGovernanceReportTool } from "./flowGovernanceReport.js";
 import { whatRunsOnTableTool } from "./whatRunsOnTable.js";
-import { detectAutomationLoopsTool } from "./detectAutomationLoops.js";
 import { documentTableTool } from "./documentTable.js";
 import { getOrgAutomationSettings } from "./getOrgAutomationSettings.js";
 import { findStuckJobs } from "./findStuckJobs.js";
@@ -40,7 +39,6 @@ export const tools: AnyToolDefinition[] = [
   checkFlowConnectionsTool,
   flowGovernanceReportTool,
   whatRunsOnTableTool,
-  detectAutomationLoopsTool,
   documentTableTool,
   getOrgAutomationSettings,
   findStuckJobs,

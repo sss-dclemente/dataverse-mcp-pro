@@ -54,7 +54,6 @@ export type AuditRolesAndSharingInput = z.infer<typeof inputSchema>;
 interface Holder {
   id: string;
   name: string;
-  userName: string | null;
   isDisabled: boolean;
   isApplicationUser: boolean;
   via: Set<string>;
@@ -68,7 +67,7 @@ interface BroadRole {
   canExport: boolean;
 }
 
-const USER_COLUMNS = ["systemuserid", "fullname", "domainname", "isdisabled", "applicationid"];
+const USER_COLUMNS = ["systemuserid", "fullname", "isdisabled", "applicationid"];
 const USER_SELECT = `$select=${USER_COLUMNS.join(",")}`;
 
 function capped<T>(items: T[]): { count: number; items: T[]; listTruncated?: true } {
@@ -102,7 +101,6 @@ async function findHolders(
       holder = {
         id,
         name: str(user["fullname"]) ?? id,
-        userName: str(user["domainname"]),
         isDisabled: user["isdisabled"] === true,
         isApplicationUser: str(user["applicationid"]) !== null,
         via: new Set(),
@@ -162,7 +160,6 @@ async function auditSystemAdministrators(client: Pick<DataverseClient, "get">, d
       holders.map((h) => ({
         id: h.id,
         name: h.name,
-        userName: h.userName,
         isDisabled: h.isDisabled,
         ...(h.isApplicationUser ? { isApplicationUser: true } : {}),
         via: [...h.via],
@@ -308,7 +305,7 @@ async function auditDisabledUsers(client: Pick<DataverseClient, "get">, deadline
     client,
     "systemusers",
     {
-      select: ["systemuserid", "fullname", "domainname"],
+      select: ["systemuserid", "fullname"],
       filter: "isdisabled eq true",
       expand:
         "systemuserroles_association($select=name)," +
@@ -321,7 +318,6 @@ async function auditDisabledUsers(client: Pick<DataverseClient, "get">, deadline
     .map((u) => ({
       id: guidKey(u["systemuserid"]),
       name: str(u["fullname"]) ?? guidKey(u["systemuserid"]),
-      userName: str(u["domainname"]),
       roles: expanded(u, "systemuserroles_association").map((r) => str(r["name"]) ?? "(unnamed)"),
       // Every user is in their BU's default team and cannot be removed from it.
       teams: expanded(u, "teammembership_association")
