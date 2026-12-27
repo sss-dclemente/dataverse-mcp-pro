@@ -1,8 +1,8 @@
 # get_org_automation_settings
 
 Reads the organization-level switches (`organizations` table) that the other
-diagnostics tools depend on: the plug-in trace log setting and the auditing
-configuration. Verify the switches before you chase ghosts — if trace logging
+diagnostics tools depend on: the plug-in trace log setting, the auditing
+configuration and cloud-flow run history retention. Verify the switches before you chase ghosts — if trace logging
 is off, `get_plugin_traces`, `explain_trace` and `analyze_plugin_performance`
 will return nothing no matter how broken the plug-in is, and if auditing is off
 there is no field-change history to consult.
@@ -32,6 +32,7 @@ None — the tool takes an empty object.
     "readAuditEnabled": true,
     "userAccessAuditEnabled": true
   },
+  "flowRunHistory": { "enabled": true, "retentionDays": 28 },
   "hints": [
     "Plug-in trace logging is set to All: every execution is captured — full visibility, but trace storage counts against org capacity; consider Exception for steady state."
   ]
@@ -60,6 +61,10 @@ unknown values are returned as their numeric string. When the setting is
   ]
 }
 ```
+
+`flowRunHistory` comes from `flowruntimetoliveinseconds`. A value of 0 means run
+history is off: `enabled` is `false`, with a hint and `docsUrl`, and the flow-run
+tools find no new runs.
 
 `hints` aggregates every actionable hint in one place. Optional columns that an
 older org does not return (`auditretentionperiodv2`, `isreadauditenabled`,

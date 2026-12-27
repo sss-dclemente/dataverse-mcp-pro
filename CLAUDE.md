@@ -39,7 +39,7 @@ there is no licensing gate — do not reintroduce one.
 - `src/server.ts` — stdio bootstrap; registers every tool from `src/tools/index.ts`.
 - `src/tools/<toolName>.ts` — **one file per tool**, exporting
   `{ name, description, inputSchema (zod), handler }`.
-- `src/dataverse/client.ts` — thin Web API client (auth, retry, `$select`/`$filter`/`$top`, batch GET).
+- `src/dataverse/client.ts` — thin Web API client (auth, retry, `$select`/`$filter`/`$top`).
 - `src/errors.ts` — error envelope `{ error, hint, docsUrl }`. Handlers return this
   shape on failure; never let raw exceptions escape to the host.
 

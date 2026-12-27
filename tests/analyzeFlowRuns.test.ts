@@ -211,6 +211,12 @@ describe("in-flight runs", () => {
     expect(result.flags).toEqual([]);
   });
 
+  it("counts the documented Success spelling as succeeded", async () => {
+    const result = await analyze(["Success", "Success", "Success", "Success", "Success"]);
+    expect(result.table?.[0]?.successRate).toBe(100);
+    expect(result.flags).toEqual([]);
+  });
+
   it("do not hide a failure streak behind a newer running run", async () => {
     const result = await analyze(["Running", "Failed", "Failed", "Failed"]);
     expect(result.flags?.map((f) => f.flag)).toEqual(["failure-streak"]);

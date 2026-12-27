@@ -8,7 +8,7 @@ nessa leitura fica dito em concreto.
 ## Estado atual
 
 - Servidor MCP em código aberto (MIT, grátis, sem licença nem telemetria), stdio,
-  só leitura (GET e `$batch` de GET) sobre a Web API v9.2.
+  só leitura (GET) sobre a Web API v9.2.
 - npm `@simplesmoothsafe/dataverse-ops-mcp`. A versão publicada é a **0.3.2**
   (2026-08-25), com provenance em etiquetas `v*`. A **0.4.0** está preparada
   neste ramo e não está publicada.

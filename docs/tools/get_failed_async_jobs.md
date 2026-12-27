@@ -12,7 +12,7 @@ without opening the Power Platform admin center.
 
 | Name        | Type    | Required | Default | Description                                                      |
 | ----------- | ------- | -------- | ------- | ---------------------------------------------------------------- |
-| `hoursBack` | integer | no       | `24`    | How many hours back to look for failed or canceled jobs (1–168). |
+| `hoursBack` | integer | no       | `24`    | How many hours back to look for failed or canceled jobs, by finish time (1–168). |
 
 ## Example call
 
@@ -38,7 +38,7 @@ without opening the Power Platform admin center.
       "count": 3,
       "operationType": "Workflow",
       "latestMessageExcerpt": "Unhandled exception in workflow: System.TimeoutException: The sync to the downstream contact service timed out after 120 seconds. ...",
-      "latestOccurrence": "2026-07-10T11:30:00Z"
+      "latestOccurrence": "2026-07-10T11:31:00Z"
     },
     {
       "name": "Nightly Bulk Delete",
@@ -68,6 +68,8 @@ Notes:
 
 - `groups` is sorted by `count` descending; `topFailures` holds at most the 10
   most recent rows.
+- The window uses `completedon`, so a job created earlier that failed inside the
+  window is included. `latestOccurrence` is that finish time.
 - Message excerpts are truncated to 300 characters and omitted when the job has
   neither `message` nor `friendlymessage`.
 - The query reads at most 500 rows; when exactly 500 come back the response

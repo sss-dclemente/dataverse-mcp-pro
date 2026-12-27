@@ -48,6 +48,7 @@ interface MapResult {
     cloudFlows: number;
     classicWorkflows: number;
     businessRules: number;
+    allTableSteps: number;
     total: number;
   };
   flowsScanTruncated?: boolean;
@@ -62,7 +63,7 @@ interface Envelope {
 }
 
 function makeFakeClient() {
-  const get = vi.fn();
+  const get = vi.fn().mockResolvedValue({ value: [] });
   return { client: { get } as unknown as Pick<DataverseClient, "get">, get };
 }
 
@@ -128,7 +129,7 @@ describe("whatRunsOnTable happy path", () => {
       table: "account",
     })) as MapResult;
 
-    expect(get).toHaveBeenCalledTimes(5);
+    expect(get).toHaveBeenCalledTimes(6);
 
     // 1. Message filters for the table.
     const [filtersPath, filtersQuery] = callArgs(get, 0);
@@ -207,6 +208,7 @@ describe("whatRunsOnTable happy path", () => {
       cloudFlows: 3,
       classicWorkflows: 1,
       businessRules: 1,
+      allTableSteps: 0,
       total: 8,
     });
     expect(result.flowsScanTruncated).toBeUndefined();
@@ -222,8 +224,8 @@ describe("whatRunsOnTable happy path", () => {
       table: "widget",
     })) as MapResult;
 
-    // No filter ids -> no steps query; four queries total.
-    expect(get).toHaveBeenCalledTimes(4);
+    // No filter ids -> no steps query; five queries total.
+    expect(get).toHaveBeenCalledTimes(5);
     expect(result.pluginSteps).toEqual([]);
     expect(result.cloudFlows).toEqual([]);
     expect(result.classicWorkflows).toEqual([]);
@@ -257,6 +259,55 @@ describe("whatRunsOnTable happy path", () => {
   });
 });
 
+describe("whatRunsOnTable all-table steps", () => {
+  const step = (n: number, typename: string, hidden = false) => ({
+    sdkmessageprocessingstepid: `step-${n}`,
+    name: `Step ${n}`,
+    stage: 40,
+    mode: 0,
+    rank: n,
+    ishidden: { Value: hidden },
+    sdkmessageid: { name: "Update" },
+    plugintypeid: { typename },
+  });
+
+  it("lists custom steps with no message filter apart from the table's own", async () => {
+    const { client, get } = makeFakeClient();
+    for (let i = 0; i < 4; i++) get.mockResolvedValueOnce({ value: [] });
+    get.mockResolvedValueOnce({
+      value: [
+        step(2, "Contoso.Audit"),
+        step(1, "Contoso.Guard"),
+        step(3, "Microsoft.Crm.ObjectModel.X"),
+        step(4, "ActivityFeeds.Plugins.Y", true),
+      ],
+    });
+
+    const result = (await whatRunsOnTable(client, { table: "account" })) as MapResult & {
+      allTableSteps: PluginStepInfo[];
+    };
+
+    const [path, query] = callArgs(get, 4);
+    expect(path).toBe("sdkmessageprocessingsteps");
+    expect(query.filter).toContain("statecode eq 0 and _sdkmessagefilterid_value eq null");
+    expect(query.filter).toContain("sdkmessageid/name eq 'Update'");
+    expect(result.allTableSteps.map((s) => s.id)).toEqual(["step-1", "step-2"]);
+    expect(result.summary).toMatchObject({ allTableSteps: 2, total: 0 });
+    expect(result.sectionNotes).toEqual([
+      "2 hidden or Microsoft platform all-table step(s) left out.",
+    ]);
+    expect(result.hint).toContain("check the logical name");
+  });
+
+  it("degrades to a note when the all-table query fails", async () => {
+    const { client, get } = makeFakeClient();
+    for (let i = 0; i < 4; i++) get.mockResolvedValueOnce({ value: [] });
+    get.mockRejectedValueOnce(new DataverseHttpError(400, "bad filter"));
+    const result = (await whatRunsOnTable(client, { table: "account" })) as MapResult;
+    expect(result.sectionNotes?.[0]).toContain("All-table plug-in steps could not be scanned");
+  });
+});
+
 describe("whatRunsOnTable section isolation", () => {
   it("keeps plug-in steps and records a note when the flow scan fails", async () => {
     const { client, get } = makeFakeClient();
@@ -283,6 +334,7 @@ describe("whatRunsOnTable section isolation", () => {
       cloudFlows: 0,
       classicWorkflows: 1,
       businessRules: 0,
+      allTableSteps: 0,
       total: 4,
     });
     expect(result.hint).toBeUndefined();

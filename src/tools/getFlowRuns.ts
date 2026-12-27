@@ -59,11 +59,12 @@ const inputSchema = z.object({
 export type FlowRunsInput = z.infer<typeof inputSchema>;
 
 // flowrun status values are capitalized string literals in the elastic table.
-const STATUS_LITERALS: Record<FlowRunsInput["status"] & string, string> = {
-  succeeded: "Succeeded",
-  failed: "Failed",
-  cancelled: "Cancelled",
-  running: "Running",
+// Microsoft's flowrun page documents "Success"; accept both spellings.
+const STATUS_LITERALS: Record<FlowRunsInput["status"] & string, string[]> = {
+  succeeded: ["Succeeded", "Success"],
+  failed: ["Failed"],
+  cancelled: ["Cancelled"],
+  running: ["Running"],
 };
 
 const SELECT_FIELDS = [
@@ -182,7 +183,8 @@ export async function queryFlowRuns(
     const cutoff = new Date(Date.now() - input.hoursBack * 3_600_000).toISOString();
     const filters = [`starttime ge ${cutoff}`];
     if (input.status !== undefined) {
-      filters.push(`status eq '${STATUS_LITERALS[input.status]}'`);
+      const clauses = STATUS_LITERALS[input.status].map((s) => `status eq '${s}'`);
+      filters.push(`(${clauses.join(" or ")})`);
     }
     if (flowIds !== undefined) {
       // _workflow_value is a lookup (uniqueidentifier): GUID literals are unquoted.

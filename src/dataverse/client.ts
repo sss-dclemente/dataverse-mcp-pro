@@ -1,6 +1,6 @@
 // Thin Dataverse Web API v9.2 client: auth (client credentials or
-// DefaultAzureCredential fallback), token caching, 429/503 retry, OData query
-// building and $batch GET support. Never log tokens or secrets.
+// DefaultAzureCredential fallback), token caching, 429/503 retry and OData query
+// building. Never log tokens or secrets.
 
 export interface DataverseConfig {
   url: string;
@@ -368,68 +368,5 @@ export function createDataverseClient(
     }
   }
 
-  async function batchGet(
-    paths: string[],
-  ): Promise<Array<{ status: number; body: unknown }>> {
-    const boundary = `batch_${crypto.randomUUID()}`;
-    const CRLF = "\r\n";
-    const body =
-      paths
-        .map(
-          (path) =>
-            `--${boundary}${CRLF}` +
-            `Content-Type: application/http${CRLF}` +
-            `Content-Transfer-Encoding: binary${CRLF}` +
-            CRLF +
-            `GET ${absoluteUrl(path)} HTTP/1.1${CRLF}` +
-            `Accept: application/json${CRLF}` +
-            CRLF,
-        )
-        .join("") + `--${boundary}--${CRLF}`;
-
-    const headers = {
-      ...(await authHeaders()),
-      "Content-Type": `multipart/mixed;boundary=${boundary}`,
-    };
-    const res = await fetchWithRetry(() =>
-      fetchImpl(`${apiBase}/$batch`, { method: "POST", headers, body }),
-    );
-    if (!res.ok) throw await toHttpError(res);
-
-    const contentType = res.headers.get("Content-Type") ?? "";
-    const boundaryMatch = contentType.match(/boundary="?([^";]+)"?/i);
-    const responseBoundary = boundaryMatch?.[1];
-    if (responseBoundary === undefined) {
-      throw new Error("Dataverse $batch response missing multipart boundary");
-    }
-
-    const text = await res.text();
-    const chunks = text.split(`--${responseBoundary}`);
-    chunks.shift(); // preamble before first boundary
-    const results: Array<{ status: number; body: unknown }> = [];
-    for (const chunk of chunks) {
-      const trimmed = chunk.trimStart();
-      if (trimmed === "" || trimmed.startsWith("--")) continue; // terminator
-      const statusMatch = chunk.match(/HTTP\/1\.1 (\d{3})/);
-      const statusCode = statusMatch?.[1];
-      if (statusCode === undefined) {
-        throw new Error("Malformed $batch response part: missing HTTP status line");
-      }
-      const statusLineIdx = chunk.indexOf("HTTP/1.1");
-      const headerEnd = chunk.indexOf("\r\n\r\n", statusLineIdx);
-      const rawBody = headerEnd === -1 ? "" : chunk.slice(headerEnd + 4).trim();
-      let parsedBody: unknown;
-      if (rawBody !== "") {
-        try {
-          parsedBody = JSON.parse(rawBody);
-        } catch {
-          parsedBody = rawBody;
-        }
-      }
-      results.push({ status: Number(statusCode), body: parsedBody });
-    }
-    return results;
-  }
-
-  return { get, batchGet };
+  return { get };
 }

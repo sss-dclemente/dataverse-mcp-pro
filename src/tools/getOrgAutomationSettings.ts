@@ -28,6 +28,12 @@ const TRACING_ALL_HINT =
 const AUDIT_DISABLED_HINT =
   "Auditing is disabled: field-change history is unavailable (who changed what, and when).";
 
+const FLOW_RUNS_DOCS_URL =
+  "https://learn.microsoft.com/power-automate/dataverse/cloud-flow-run-metadata";
+const FLOW_RUNS_OFF_HINT =
+  "Cloud-flow run history is off (flowruntimetoliveinseconds is 0): get_flow_runs, " +
+  "explain_flow_failure and analyze_flow_runs will find no new runs. Set a retention above 0 to enable it.";
+
 const inputSchema = z.object({});
 
 const SELECT_FIELDS = [
@@ -38,6 +44,7 @@ const SELECT_FIELDS = [
   "auditretentionperiodv2",
   "isreadauditenabled",
   "isuseraccessauditenabled",
+  "flowruntimetoliveinseconds",
 ];
 
 interface RawOrganization {
@@ -48,6 +55,7 @@ interface RawOrganization {
   auditretentionperiodv2?: number | null;
   isreadauditenabled?: boolean | null;
   isuseraccessauditenabled?: boolean | null;
+  flowruntimetoliveinseconds?: number | null;
 }
 
 function mapTraceSetting(value: number): string {
@@ -131,6 +139,17 @@ export async function queryOrgAutomationSettings(
       result["auditing"] = auditing;
     }
 
+    if (org.flowruntimetoliveinseconds != null) {
+      const enabled = org.flowruntimetoliveinseconds !== 0;
+      result["flowRunHistory"] = {
+        enabled,
+        ...(enabled
+          ? { retentionDays: Math.round((org.flowruntimetoliveinseconds / 86_400) * 10) / 10 }
+          : { hint: FLOW_RUNS_OFF_HINT, docsUrl: FLOW_RUNS_DOCS_URL }),
+      };
+      if (!enabled) hints.push(FLOW_RUNS_OFF_HINT);
+    }
+
     result["hints"] = hints;
     return result;
   } catch (err) {
@@ -151,8 +170,8 @@ export const getOrgAutomationSettings = defineTool({
   name: "get_org_automation_settings",
   description:
     "Go-live step 2: check the switches before chasing ghosts. Reads the org-level switches the other diagnostics tools depend on: plug-in trace log " +
-    "setting (off/exception/all) and auditing configuration (enabled, retention, read/user-access " +
-    "audit). Use this first to verify the switches before you chase ghosts.",
+    "setting (off/exception/all), auditing configuration (enabled, retention, read/user-access " +
+    "audit) and cloud-flow run history retention. Use this first to verify the switches before you chase ghosts.",
   inputSchema,
   handler: async () => {
     try {

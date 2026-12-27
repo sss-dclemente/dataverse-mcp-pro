@@ -101,8 +101,10 @@ export async function queryFailedAsyncJobs(
         ],
         filter:
           `(statuscode eq ${STATUS_FAILED} or statuscode eq ${STATUS_CANCELED})` +
-          ` and createdon ge ${cutoff}`,
-        orderby: "createdon desc",
+          // By finish time: a job created before the window can fail inside it.
+          // createdon covers rows with no completedon.
+          ` and (completedon ge ${cutoff} or createdon ge ${cutoff})`,
+        orderby: "completedon desc",
         top: MAX_ROWS,
       },
     );
@@ -120,7 +122,7 @@ export async function queryFailedAsyncJobs(
       };
     }
 
-    // Rows arrive ordered by createdon desc, so the first row seen for each
+    // Rows arrive ordered by completedon desc, so the first row seen for each
     // group is that group's most recent occurrence.
     const groupsByKey = new Map<string, FailureGroup>();
     for (const row of rows) {
@@ -137,7 +139,7 @@ export async function queryFailedAsyncJobs(
         count: 1,
         operationType: operationTypeLabel(row.operationtype),
         ...(excerpt !== undefined ? { latestMessageExcerpt: excerpt } : {}),
-        latestOccurrence: row.createdon ?? null,
+        latestOccurrence: row.completedon ?? row.createdon ?? null,
       });
     }
     const groups = [...groupsByKey.values()].sort((a, b) => b.count - a.count);

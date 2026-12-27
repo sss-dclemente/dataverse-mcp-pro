@@ -85,6 +85,7 @@ describe("happy path (everything on)", () => {
       "auditretentionperiodv2",
       "isreadauditenabled",
       "isuseraccessauditenabled",
+      "flowruntimetoliveinseconds",
     ]);
     expect(options.top).toBe(1);
     expect(options.filter).toBeUndefined();
@@ -147,6 +148,18 @@ describe("setting value mapping", () => {
     const result = (await queryOrgAutomationSettings(client)) as ResultShape;
     expect(result.pluginTraceLog?.setting).toBe("7");
     expect(result.pluginTraceLog?.hint).toContain("7");
+  });
+});
+
+describe("flow run history", () => {
+  it.each([
+    [0, { enabled: false, hint: expect.stringContaining("get_flow_runs"), docsUrl: expect.any(String) }, 1],
+    [2_419_200, { enabled: true, retentionDays: 28 }, 0],
+  ])("maps flowruntimetoliveinseconds %i", async (ttl, expected, hintCount) => {
+    const { client } = fakeClient({ value: [{ name: "Org", flowruntimetoliveinseconds: ttl }] });
+    const result = (await queryOrgAutomationSettings(client)) as Record<string, unknown>;
+    expect(result["flowRunHistory"]).toEqual(expected);
+    expect(result["hints"]).toHaveLength(hintCount);
   });
 });
 

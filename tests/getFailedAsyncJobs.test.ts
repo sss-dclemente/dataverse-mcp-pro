@@ -105,9 +105,9 @@ describe("queryFailedAsyncJobs happy path", () => {
       "completedon",
     ]);
     expect(options.filter).toBe(
-      "(statuscode eq 31 or statuscode eq 32) and createdon ge 2026-07-09T12:00:00.000Z",
+      "(statuscode eq 31 or statuscode eq 32) and (completedon ge 2026-07-09T12:00:00.000Z or createdon ge 2026-07-09T12:00:00.000Z)",
     );
-    expect(options.orderby).toBe("createdon desc");
+    expect(options.orderby).toBe("completedon desc");
     expect(options.top).toBe(500);
   });
 
@@ -131,7 +131,7 @@ describe("queryFailedAsyncJobs happy path", () => {
       errorCode: -2147220970,
       count: 3,
       operationType: "Workflow",
-      latestOccurrence: "2026-07-10T11:30:00Z",
+      latestOccurrence: "2026-07-10T11:31:00Z",
     });
     // Excerpt comes from the most recent row and is capped at 300 chars.
     const longMessage = fixture.value[0]?.message ?? "";
