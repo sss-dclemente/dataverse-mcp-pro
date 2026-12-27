@@ -1,0 +1,444 @@
+[
+  {
+    "match": "RetrievePrincipalAccess(Target=@t)?@t={\"@odata.id\":\"accounts(000000f1-0000-0000-0000-000000000000)\"}",
+    "body": {
+      "AccessRights": "ReadAccess, AppendAccess, AppendToAccess, ShareAccess"
+    }
+  },
+  {
+    "match": "RetrievePrincipalAccess(Target=@t)?@t={\"@odata.id\":\"accounts(000000f2-0000-0000-0000-000000000000)\"}",
+    "body": {
+      "AccessRights": "WriteAccess"
+    }
+  },
+  {
+    "match": "RetrieveAccessOrigin(ObjectId=@o,LogicalName=@l,PrincipalId=@p)?@o=000000f1-0000-0000-0000-000000000000&@l='account'&@p=000000a1-0000-0000-0000-000000000000",
+    "body": {
+      "Response": "Access origin could not be found. Access does not come from POA table or object ownership."
+    }
+  },
+  {
+    "match": "RetrieveAccessOrigin(ObjectId=@o,LogicalName=@l,PrincipalId=@p)?@o=000000f2-0000-0000-0000-000000000000",
+    "body": {
+      "Response": "PrincipalId is member of team (000000c1-0000-0000-0000-000000000000) who has poa access to object (000000f2-0000-0000-0000-000000000000)"
+    }
+  },
+  {
+    "match": "RetrieveSharedPrincipalsAndAccess(Target=@t)?@t={\"@odata.id\":\"accounts(000000f1-0000-0000-0000-000000000000)\"}",
+    "body": {
+      "PrincipalAccesses": []
+    }
+  },
+  {
+    "match": "RetrieveSharedPrincipalsAndAccess(Target=@t)?@t={\"@odata.id\":\"accounts(000000f2-0000-0000-0000-000000000000)\"}",
+    "body": {
+      "PrincipalAccesses": [
+        {
+          "AccessMask": "WriteAccess, DeleteAccess",
+          "Principal": {
+            "@odata.type": "#Microsoft.Dynamics.CRM.team",
+            "teamid": "000000c1-0000-0000-0000-000000000000"
+          }
+        },
+        {
+          "AccessMask": "ReadAccess",
+          "Principal": {
+            "@odata.type": "#Microsoft.Dynamics.CRM.systemuser",
+            "systemuserid": "000000a2-0000-0000-0000-000000000000"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveUserPrivilegeByPrivilegeName(PrivilegeName='prvCreateAccount')",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000100-0000-0000-0000-000000000000",
+          "Depth": "Basic"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveUserPrivilegeByPrivilegeName(PrivilegeName='prvReadAccount')",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000101-0000-0000-0000-000000000000",
+          "Depth": "Deep"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveUserPrivilegeByPrivilegeName(PrivilegeName='prvWriteAccount')",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000102-0000-0000-0000-000000000000",
+          "Depth": "Basic"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveUserPrivilegeByPrivilegeName(PrivilegeName='prvDeleteAccount')",
+    "body": {
+      "RolePrivileges": []
+    }
+  },
+  {
+    "match": "RetrieveUserPrivilegeByPrivilegeName(PrivilegeName='prvAppendAccount')",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000104-0000-0000-0000-000000000000",
+          "Depth": "Local"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveUserPrivilegeByPrivilegeName(PrivilegeName='prvAppendToAccount')",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000105-0000-0000-0000-000000000000",
+          "Depth": "Local"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveUserPrivilegeByPrivilegeName(PrivilegeName='prvAssignAccount')",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000106-0000-0000-0000-000000000000",
+          "Depth": "Basic"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveUserPrivilegeByPrivilegeName(PrivilegeName='prvShareAccount')",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000107-0000-0000-0000-000000000000",
+          "Depth": "Local"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveRolePrivilegesRole(RoleId=000000d1-0000-0000-0000-000000000000)",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000100-0000-0000-0000-000000000000",
+          "Depth": "Basic",
+          "BusinessUnitId": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "PrivilegeId": "00000101-0000-0000-0000-000000000000",
+          "Depth": "Deep",
+          "BusinessUnitId": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "PrivilegeId": "00000102-0000-0000-0000-000000000000",
+          "Depth": "Basic",
+          "BusinessUnitId": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "PrivilegeId": "00000104-0000-0000-0000-000000000000",
+          "Depth": "Local",
+          "BusinessUnitId": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "PrivilegeId": "00000105-0000-0000-0000-000000000000",
+          "Depth": "Local",
+          "BusinessUnitId": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "PrivilegeId": "00000999-0000-0000-0000-000000000000",
+          "Depth": "Global"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveRolePrivilegesRole(RoleId=000000d2-0000-0000-0000-000000000000)",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000107-0000-0000-0000-000000000000",
+          "Depth": "Local",
+          "BusinessUnitId": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "PrivilegeId": "00000999-0000-0000-0000-000000000000",
+          "Depth": "Global"
+        }
+      ]
+    }
+  },
+  {
+    "match": "RetrieveRolePrivilegesRole(RoleId=000000d3-0000-0000-0000-000000000000)",
+    "body": {
+      "RolePrivileges": [
+        {
+          "PrivilegeId": "00000106-0000-0000-0000-000000000000",
+          "Depth": "Basic",
+          "BusinessUnitId": "000000b1-0000-0000-0000-000000000000"
+        },
+        {
+          "PrivilegeId": "00000999-0000-0000-0000-000000000000",
+          "Depth": "Global"
+        }
+      ]
+    }
+  },
+  {
+    "match": "accounts(000000f1-0000-0000-0000-000000000000)",
+    "body": {
+      "accountid": "000000f1-0000-0000-0000-000000000000",
+      "_owninguser_value": "000000a2-0000-0000-0000-000000000000",
+      "_owningteam_value": null,
+      "_owningbusinessunit_value": "000000b1-0000-0000-0000-000000000000"
+    }
+  },
+  {
+    "match": "accounts(000000f2-0000-0000-0000-000000000000)",
+    "body": {
+      "accountid": "000000f2-0000-0000-0000-000000000000",
+      "_owninguser_value": "000000a3-0000-0000-0000-000000000000",
+      "_owningteam_value": null,
+      "_owningbusinessunit_value": "000000b0-0000-0000-0000-000000000000"
+    }
+  },
+  {
+    "match": "EntityDefinitions(LogicalName='account')/Attributes",
+    "body": {
+      "value": [
+        {
+          "LogicalName": "sss_margin",
+          "IsSecured": true
+        },
+        {
+          "LogicalName": "sss_cost",
+          "IsSecured": true
+        }
+      ]
+    }
+  },
+  {
+    "match": "EntityDefinitions(LogicalName='account')",
+    "body": {
+      "LogicalName": "account",
+      "EntitySetName": "accounts",
+      "PrimaryIdAttribute": "accountid",
+      "OwnershipType": "UserOwned",
+      "Privileges": [
+        {
+          "PrivilegeId": "00000100-0000-0000-0000-000000000000",
+          "Name": "prvCreateAccount",
+          "PrivilegeType": "Create"
+        },
+        {
+          "PrivilegeId": "00000101-0000-0000-0000-000000000000",
+          "Name": "prvReadAccount",
+          "PrivilegeType": "Read"
+        },
+        {
+          "PrivilegeId": "00000102-0000-0000-0000-000000000000",
+          "Name": "prvWriteAccount",
+          "PrivilegeType": "Write"
+        },
+        {
+          "PrivilegeId": "00000103-0000-0000-0000-000000000000",
+          "Name": "prvDeleteAccount",
+          "PrivilegeType": "Delete"
+        },
+        {
+          "PrivilegeId": "00000104-0000-0000-0000-000000000000",
+          "Name": "prvAppendAccount",
+          "PrivilegeType": "Append"
+        },
+        {
+          "PrivilegeId": "00000105-0000-0000-0000-000000000000",
+          "Name": "prvAppendToAccount",
+          "PrivilegeType": "AppendTo"
+        },
+        {
+          "PrivilegeId": "00000106-0000-0000-0000-000000000000",
+          "Name": "prvAssignAccount",
+          "PrivilegeType": "Assign"
+        },
+        {
+          "PrivilegeId": "00000107-0000-0000-0000-000000000000",
+          "Name": "prvShareAccount",
+          "PrivilegeType": "Share"
+        }
+      ]
+    }
+  },
+  {
+    "match": "systemuserprofiles_association",
+    "body": {
+      "value": [
+        {
+          "systemuserid": "000000a1-0000-0000-0000-000000000000",
+          "systemuserprofiles_association": []
+        }
+      ]
+    }
+  },
+  {
+    "match": "teamprofiles_association",
+    "body": {
+      "value": [
+        {
+          "teamid": "000000c1-0000-0000-0000-000000000000",
+          "teamprofiles_association": [
+            {
+              "fieldsecurityprofileid": "000000e1-0000-0000-0000-000000000000",
+              "name": "Margin Readers"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": "fieldpermissions?",
+    "body": {
+      "value": [
+        {
+          "attributelogicalname": "sss_margin",
+          "canread": 4,
+          "cancreate": 0,
+          "canupdate": 0,
+          "_fieldsecurityprofileid_value": "000000e1-0000-0000-0000-000000000000"
+        },
+        {
+          "attributelogicalname": "sss_cost",
+          "canread": 4,
+          "cancreate": 4,
+          "canupdate": 4,
+          "_fieldsecurityprofileid_value": "000000e2-0000-0000-0000-000000000000"
+        }
+      ]
+    }
+  },
+  {
+    "match": "teamroles_association",
+    "body": {
+      "value": [
+        {
+          "teamid": "000000c1-0000-0000-0000-000000000000",
+          "teamroles_association": [
+            {
+              "roleid": "000000d2-0000-0000-0000-000000000000",
+              "name": "Sharer",
+              "_businessunitid_value": "000000b1-0000-0000-0000-000000000000",
+              "_roletemplateid_value": null,
+              "isinherited": 1
+            },
+            {
+              "roleid": "000000d3-0000-0000-0000-000000000000",
+              "name": "Team Assigner",
+              "_businessunitid_value": "000000b1-0000-0000-0000-000000000000",
+              "_roletemplateid_value": null,
+              "isinherited": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": "systemuserroles_association",
+    "body": {
+      "value": [
+        {
+          "systemuserid": "000000a1-0000-0000-0000-000000000000",
+          "systemuserroles_association": [
+            {
+              "roleid": "000000d1-0000-0000-0000-000000000000",
+              "name": "Sales Person",
+              "_businessunitid_value": "000000b1-0000-0000-0000-000000000000",
+              "_roletemplateid_value": null,
+              "isinherited": 1
+            }
+          ],
+          "teammembership_association": [
+            {
+              "teamid": "000000c1-0000-0000-0000-000000000000",
+              "name": "Sales EU",
+              "_businessunitid_value": "000000b1-0000-0000-0000-000000000000"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "match": "businessunits?",
+    "body": {
+      "value": [
+        {
+          "businessunitid": "000000b0-0000-0000-0000-000000000000",
+          "name": "Root",
+          "_parentbusinessunitid_value": null
+        },
+        {
+          "businessunitid": "000000b1-0000-0000-0000-000000000000",
+          "name": "Sales",
+          "_parentbusinessunitid_value": "000000b0-0000-0000-0000-000000000000"
+        }
+      ]
+    }
+  },
+  {
+    "match": "organizations?",
+    "body": {
+      "value": [
+        {
+          "ishierarchicalsecuritymodelenabled": true,
+          "usepositionhierarchy": false,
+          "maxdepthforhierarchicalsecuritymodel": 3
+        }
+      ]
+    }
+  },
+  {
+    "match": "systemusers(000000a2-0000-0000-0000-000000000000)?",
+    "body": {
+      "_parentsystemuserid_value": "000000a1-0000-0000-0000-000000000000"
+    }
+  },
+  {
+    "match": "systemusers(000000a3-0000-0000-0000-000000000000)?",
+    "body": {
+      "_parentsystemuserid_value": null
+    }
+  },
+  {
+    "match": "internalemailaddress eq 'ana@contoso.com'",
+    "body": {
+      "value": [
+        {
+          "systemuserid": "000000A1-0000-0000-0000-000000000000",
+          "fullname": "Ana Silva",
+          "domainname": "ana@contoso.com",
+          "internalemailaddress": "ana@contoso.com",
+          "isdisabled": false,
+          "_businessunitid_value": "000000b1-0000-0000-0000-000000000000"
+        }
+      ]
+    }
+  }
+]
