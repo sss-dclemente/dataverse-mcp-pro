@@ -1,6 +1,6 @@
 # Consultant playbooks
 
-Twenty-one tools is too many to hold in your head on a client call. In practice a
+Twenty-four tools is too many to hold in your head on a client call. In practice a
 consultant lives on four to six of them, and which four depends on the job you
 were hired to do. This page is the routing the MCP host does not give you.
 
@@ -119,7 +119,7 @@ ones it does not care about.
 
 *"Something failed in production."*
 
-Pick **one lane** by what actually failed. Running all four is not thoroughness,
+Pick **one lane** by what actually failed. Running all five is not thoroughness,
 it is noise.
 
 ### Lane: solution import failed
@@ -173,6 +173,18 @@ context, and known patterns (expired connections, throttling, timeouts,
 permissions, expression errors, pagination limits, plug-in errors).
 
 **Done:** a named action and a likely fix.
+
+### Lane: a user cannot see or change something
+
+`check_user_access` with `{ "user": "<email>", "table": "<logical name>", "recordId": "<guid>" }`
+
+`allowed` is the platform's verdict. `why` is this tool's explanation of it. When
+`explanationDisagrees` is set, quote the verdict and not the explanation.
+
+Always pass the `recordId` when there is one. Without it you get the user's depth
+on the table, which does not say whether that depth reaches the record.
+
+**Done:** you can name the role, team, share or business unit that decides it.
 
 ### Lane: jobs are piling up
 
@@ -264,9 +276,30 @@ Requires plug-in trace logging. With it off you get an empty table, correctly.
 
 **Done:** a ranked list of what is slow and why.
 
-### 4. `detect_automation_loops` — only on written request
+### 4. `audit_roles_and_sharing`
 
-See below. This is not a step you run because you got to step 4.
+System Administrator holders, roles with organization-level Delete or Read plus
+Export to Excel, disabled users still holding access, and direct shares.
+
+Pass the client's own sensitive tables in `tables`; the default is five standard
+Dynamics 365 tables, and an org without them gets notes instead of findings.
+
+**Cap:** 60 seconds and `maxShareRows` shares (default 20000). A section marked
+`truncated` holds lower bounds. Say "at least" when you quote it.
+
+**Done:** a list of names and roles the client has to justify.
+
+### 5. `find_unused_d365_apps`
+
+Installed apps whose own tables are empty. `probably-unused` is a lead: there is
+no usage telemetry behind it, and uninstalling a managed solution deletes its
+data. Never put it in a report as "safe to remove".
+
+**Done:** a short list of apps to ask the business about.
+
+### 6. `detect_automation_loops` — only on written request
+
+See below. This is not a step you run because you got to step 6.
 
 ---
 

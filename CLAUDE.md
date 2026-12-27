@@ -40,6 +40,7 @@ there is no licensing gate — do not reintroduce one.
 - `src/tools/<toolName>.ts` — **one file per tool**, exporting
   `{ name, description, inputSchema (zod), handler }`.
 - `src/dataverse/client.ts` — thin Web API client (auth, retry, `$select`/`$filter`/`$top`).
+- `src/dataverse/paging.ts` — `@odata.nextLink` paging with a row cap and deadline.
 - `src/errors.ts` — error envelope `{ error, hint, docsUrl }`. Handlers return this
   shape on failure; never let raw exceptions escape to the host.
 
@@ -54,7 +55,7 @@ there is no licensing gate — do not reintroduce one.
 
 ## Consultant jobs
 
-The 21 tools exist; the routing does not. A consultant uses four to six of them,
+The 24 tools exist; the routing does not. A consultant uses four to six of them,
 and which four depends on the job. `docs/consultants.md` holds the three
 playbooks — **Go-live**, **Incident**, **Assessment** — with order, arguments,
 what "done" looks like, and the cap on each result. Keep that page in step with
@@ -84,6 +85,11 @@ description, and do not let it drift from what the handler actually does.
   definitions to 500 and sets `flowsScanTruncated`; `analyze_flow_runs` reads one
   500-row elastic page and sets `truncated`. It maps one table, never a whole
   environment — do not reintroduce a complete-automation-graph claim.
+- **Access and unused-app verdicts must not outrun the evidence.**
+  `check_user_access` reports the platform's verdict; its own explanation never
+  overrides it. `find_unused_d365_apps` has row counts only, so it never says more
+  than "probably unused", and not even that when a table went uncounted.
+  `audit_roles_and_sharing` counts are lower bounds when `truncated`.
 - **`get_solution_layers` must not assert managed/unmanaged status for lower
   layers.** The layer table carries no such flag.
 

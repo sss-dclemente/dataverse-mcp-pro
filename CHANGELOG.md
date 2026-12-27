@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `check_user_access`: why a user can or cannot act on a table or record. The
+  verdict comes from `RetrievePrincipalAccess` or
+  `RetrieveUserPrivilegeByPrivilegeName`; the explanation covers roles, teams,
+  depth, business units, ownership, shares, hierarchy and column security.
+- `audit_roles_and_sharing`: org-wide sweep of System Administrator holders,
+  overly broad roles, disabled users with access and direct shares, with row caps
+  and a 60s budget.
+- `find_unused_d365_apps`: managed model-driven apps that look unused, from
+  solution history and row counts. No admin API.
+
+The three are ported from `sss-pptb` or built on it, send only `GET` requests, and
+have not yet run against a live org from this server.
+
 ## [0.4.0] - 2026-12-27
 
 Prepared, not published. Tagging `v0.4.0` is a separate human step; see
