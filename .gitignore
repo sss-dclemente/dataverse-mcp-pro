@@ -11,3 +11,4 @@ coverage/
 # transient artifacts from scripts/verify-package.mjs
 *.tgz
 .verify-package-*/
+*.mcpb

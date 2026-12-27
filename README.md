@@ -121,7 +121,13 @@ checklist (CI does not talk to a live org).
 
 ### Claude Desktop
 
-Add the server to your `claude_desktop_config.json`:
+**As an extension.** Run `npm ci && npm run build:mcpb`, then open the resulting
+`dataverse-ops-mcp-<version>.mcpb` with Claude Desktop (or drag it into Settings > Extensions).
+A form asks for the org URL; leave the other three fields empty to use your `az login`. Node is
+not needed on the machine that installs it. The extension points at one org at a time: change the
+URL in its settings to switch.
+
+**By configuration file.** Add the server to your `claude_desktop_config.json`:
 
 ```json
 {

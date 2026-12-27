@@ -195,6 +195,10 @@ code** so recurring failures stand out from one-offs.
 
 Not a triage path. This is the inventory you bill for.
 
+The [`dataverse-health-check` skill](../skills/dataverse-health-check/SKILL.md)
+runs this playbook, plus the job and trace checks, in Claude and writes the
+report. It never runs `detect_automation_loops`.
+
 ### 1. `modernization_report`
 
 Classic workflows (background and real-time), dialogs (removed technology),

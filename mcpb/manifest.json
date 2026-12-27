@@ -1,0 +1,59 @@
+{
+  "manifest_version": "0.3",
+  "name": "dataverse-ops-mcp",
+  "display_name": "Dataverse Ops",
+  "version": "0.0.0",
+  "description": "Read-only diagnostics for Microsoft Dataverse and Power Automate: plug-in traces, async jobs, flow runs, governance and documentation.",
+  "author": { "name": "Simple Smooth Safe", "url": "https://github.com/sss-dclemente" },
+  "repository": { "type": "git", "url": "https://github.com/sss-dclemente/dataverse-mcp-pro.git" },
+  "documentation": "https://github.com/sss-dclemente/dataverse-mcp-pro#readme",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/server.js"],
+      "env": {
+        "DATAVERSE_URL": "${user_config.dataverse_url}",
+        "TENANT_ID": "${user_config.tenant_id}",
+        "CLIENT_ID": "${user_config.client_id}",
+        "CLIENT_SECRET": "${user_config.client_secret}"
+      }
+    }
+  },
+  "user_config": {
+    "dataverse_url": {
+      "type": "string",
+      "title": "Dataverse URL",
+      "description": "Org URL, e.g. https://yourorg.crm.dynamics.com",
+      "required": true
+    },
+    "tenant_id": {
+      "type": "string",
+      "title": "Tenant ID (optional)",
+      "description": "App registration only. Leave all three fields below the URL empty to use your az login.",
+      "required": false,
+      "default": ""
+    },
+    "client_id": {
+      "type": "string",
+      "title": "Client ID (optional)",
+      "description": "App registration only.",
+      "required": false,
+      "default": ""
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "Client secret (optional)",
+      "description": "App registration only.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": ">=20.0.0" }
+  }
+}

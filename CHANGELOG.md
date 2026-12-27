@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Claude Desktop extension: `npm run build:mcpb` packs the server and its
+  dependencies into one `.mcpb` file. The org URL and optional app registration
+  are entered in a form. CI builds it and boots it.
+- `dataverse-health-check` skill: runs the assessment tools in order and builds a
+  branded Word, PDF and Excel report from a fixed template.
+
 ## [0.4.0] - 2026-12-27
 
 Prepared, not published. Tagging `v0.4.0` is a separate human step; see
