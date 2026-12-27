@@ -59,7 +59,8 @@ export async function getRows(
 export async function getRowsByIds(
   client: Pick<DataverseClient, "get">,
   entitySet: string,
-  field: string,
+  /** Column to match, or the whole condition for one id. */
+  field: string | ((id: string) => string),
   ids: Iterable<string>,
   options: Omit<QueryOptions, "top" | "filter">,
   maxRows: number,
@@ -74,7 +75,7 @@ export async function getRowsByIds(
     }
     const filter = unique
       .slice(i, i + ID_CHUNK_SIZE)
-      .map((id) => `${field} eq ${id}`)
+      .map((id) => (typeof field === "string" ? `${field} eq ${id}` : field(id)))
       .join(" or ");
     const chunk = await getRows(
       client,
