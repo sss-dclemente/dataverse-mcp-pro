@@ -15,7 +15,8 @@ cloud-flow definitions are scanned with a cap of 500.
 - **Cloud flows** (solution-aware, activated) — the flow definitions
   (`workflow.clientdata`) are scanned for the table as a **trigger** entity
   (`subscriptionRequest/entityname`) or in Dataverse **actions**
-  (`entityName`, including the plural entity-set form like `accounts`).
+  (`entityName`, matched on the `EntitySetName` read from metadata, like
+  `accounts`). If metadata cannot be read, `sectionNotes` says so.
 - **Classic workflows** (`category 0`) scoped to the table via `primaryentity`.
 - **Business rules** (`category 2`) scoped the same way.
 

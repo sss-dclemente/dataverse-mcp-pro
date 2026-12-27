@@ -16,6 +16,10 @@ B triggers on":
 - **cycle** (**medium**) — 2 or 3 flows whose writes trigger each other
   (A→B→A or A→B→C→A). Each cycle is reported once.
 
+Triggers name a table by logical name (`account`) and write actions by entity-set
+name (`accounts`). One metadata query (`EntityDefinitions`, `LogicalName` and
+`EntitySetName`) maps the two.
+
 The analysis is **heuristic and definition-based**: it looks at trigger entity
 names and Dataverse write actions (`CreateRecord`, `UpdateRecord`,
 `UpdateOnlyRecord`, `UpsertRecord`, `DeleteRecord`), including actions nested
@@ -124,6 +128,7 @@ partial — an empty `suspectedLoops` in that case is not "no loops in the org".
 | --------- | -------- |
 | HTTP 403 from Dataverse | Error envelope with the Dataverse message, a hint that scanning flow definitions requires read privilege on the Process (workflow) table including `clientdata` (e.g. System Customizer), and `docsUrl` pointing to the [Dataverse trigger docs](https://learn.microsoft.com/power-automate/dataverse/create-update-delete-trigger). A 403 on a single definition read fails the call the same way — a privilege error must not look like "no loops". |
 | The list query hits its deadline | Error envelope: the request timed out, with a hint that the list does not select `clientdata` and that lowering `maxFlows` is not the fix for a call that does not return. |
+| Table metadata cannot be read | Error envelope. Triggers and writes could not be matched, so an empty result would be misleading. |
 | A later definition read hits the deadline, or the 60s scan budget runs out | Partial success with `timedOut: true`. Loops found before the stop are kept. |
 | Definition over the size guard | Counted in `skippedOversized` and omitted from `suspectedLoops`. |
 | Flow with broken/empty `clientdata`, or an id that is not a GUID | Counted in `parseFailures` and skipped; the rest of the scan proceeds. The bad id is not requested. |

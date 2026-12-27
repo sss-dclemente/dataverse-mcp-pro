@@ -42,8 +42,7 @@ const inputSchema = z.object({
       "When true (default), return only traces that recorded exception details.",
     ),
   correlationId: z
-    .string()
-    .uuid()
+    .guid()
     .optional()
     .describe(
       "Correlation id (GUID) to filter on — follows a single pipeline execution across steps.",

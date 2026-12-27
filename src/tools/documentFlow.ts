@@ -25,8 +25,7 @@ const MARKDOWN_MAX_CHARS = 8000;
 
 const inputSchema = z.object({
   flowId: z
-    .string()
-    .uuid()
+    .guid()
     .optional()
     .describe(
       "workflowid (GUID) of the cloud flow to document. Takes precedence over " +

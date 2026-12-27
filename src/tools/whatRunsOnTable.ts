@@ -138,14 +138,6 @@ interface RawFlow {
   clientdata?: string | null;
 }
 
-/** Logical name plus the naive plural entity-set form flows often use. */
-function tableNameForms(table: string): Set<string> {
-  const plural = table.endsWith("y")
-    ? `${table.slice(0, -1)}ies`
-    : `${table}s`;
-  return new Set([table, plural]);
-}
-
 /** True when a trigger/action node's inputs.parameters has an entityname-ish
  * key (e.g. "subscriptionRequest/entityname", "entityName") naming the table. */
 function parametersReferenceTable(node: JsonRecord, names: Set<string>): boolean {
@@ -179,10 +171,9 @@ function anyActionReferencesTable(
 /** How a cloud-flow definition (workflow.clientdata) uses the table: as the
  * trigger entity, in Dataverse actions, or "unknown" when the definition is
  * unparseable but a substring heuristic still suggests a reference. */
-export function flowUsesTable(clientdata: string, table: string): FlowUse[] {
+export function flowUsesTable(clientdata: string, names: Set<string>): FlowUse[] {
   const lower = clientdata.toLowerCase();
   if (!lower.includes("entityname")) return [];
-  const names = tableNameForms(table);
 
   let parsed: unknown;
   try {
@@ -340,6 +331,20 @@ export async function whatRunsOnTable(
     sectionNotes.push(`Plug-in steps could not be scanned: ${errText(err)}`);
   }
 
+  // Flow triggers name the table by logical name, actions by entity-set name.
+  const tableNames = new Set([table]);
+  try {
+    const meta = await client.get<{ EntitySetName?: string | null }>(
+      `EntityDefinitions(LogicalName='${escaped}')`,
+      { select: ["EntitySetName"] },
+    );
+    if (meta.EntitySetName) tableNames.add(meta.EntitySetName.toLowerCase());
+  } catch (err) {
+    sectionNotes.push(
+      `Entity set name could not be read, so flows that only act on the table may be missing: ${errText(err)}`,
+    );
+  }
+
   let cloudFlows: CloudFlowInfo[] = [];
   let flowsScanTruncated = false;
   try {
@@ -353,7 +358,7 @@ export async function whatRunsOnTable(
     flowsScanTruncated = flows.length >= FLOW_SCAN_TOP;
     for (const flow of flows) {
       if (typeof flow.clientdata !== "string" || flow.clientdata === "") continue;
-      const uses = flowUsesTable(flow.clientdata, table);
+      const uses = flowUsesTable(flow.clientdata, tableNames);
       if (uses.length === 0) continue;
       cloudFlows.push({
         id: flow.workflowid ?? null,

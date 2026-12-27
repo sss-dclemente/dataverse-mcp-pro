@@ -5,7 +5,6 @@ import {
   detectAutomationLoopsTool,
   LOOP_MAX_RESPONSE_BYTES,
   LOOP_REQUEST_TIMEOUT_MS,
-  singularize,
 } from "../src/tools/detectAutomationLoops.js";
 import {
   DataverseHttpError,
@@ -56,12 +55,21 @@ interface ListedFlow {
   clientdata?: string | null;
 }
 
+const TABLES = {
+  value: [
+    ["account", "accounts"], ["quote", "quotes"], ["contact", "contacts"],
+    ["opportunity", "opportunities"], ["incident", "incidents"], ["task", "tasks"],
+    ["email", "emails"], ["contoso_staff", "contoso_staffset"],
+  ].map(([LogicalName, EntitySetName]) => ({ LogicalName, EntitySetName })),
+};
+
 function serveFlows(
   get: ReturnType<typeof vi.fn>,
   body: { value: ListedFlow[] },
   extra: Record<string, unknown> = {},
 ): void {
   get.mockImplementation(async (path: string) => {
+    if (path === "EntityDefinitions") return TABLES;
     if (path === "workflows") {
       return {
         ...extra,
@@ -99,15 +107,6 @@ describe("input schema", () => {
   });
 });
 
-describe("singularize", () => {
-  it("applies the two naive rules", () => {
-    expect(singularize("accounts")).toBe("account");
-    expect(singularize("opportunities")).toBe("opportunity");
-    expect(singularize("contact")).toBe("contact");
-    expect(singularize("Quotes")).toBe("quote");
-  });
-});
-
 describe("detectAutomationLoops happy path", () => {
   it("queries activated cloud flows and reports self-loops and cycles sorted high to medium", async () => {
     const { client, get } = makeFakeClient();
@@ -118,7 +117,7 @@ describe("detectAutomationLoops happy path", () => {
       maxFlows: 500,
     })) as LoopsResult;
 
-    expect(get).toHaveBeenCalledTimes(1 + fixture.value.length);
+    expect(get).toHaveBeenCalledTimes(2 + fixture.value.length);
     const calls = get.mock.calls as unknown as Array<
       [
         string,
@@ -137,10 +136,12 @@ describe("detectAutomationLoops happy path", () => {
     expect(calls[0]?.[1].top).toBe(500);
     expect(calls[0]?.[1].timeoutMs).toBe(LOOP_REQUEST_TIMEOUT_MS);
     expect(calls[0]?.[1].maxBytes).toBeUndefined();
-    expect(calls[1]?.[0]).toBe("workflows(aaaaaaaa-0000-0000-0000-000000000001)");
-    expect(calls[1]?.[1].select).toEqual(["clientdata"]);
+    expect(calls[1]?.[0]).toBe("EntityDefinitions");
     expect(calls[1]?.[1].timeoutMs).toBe(LOOP_REQUEST_TIMEOUT_MS);
-    expect(calls[1]?.[1].maxBytes).toBe(LOOP_MAX_RESPONSE_BYTES);
+    expect(calls[2]?.[0]).toBe("workflows(aaaaaaaa-0000-0000-0000-000000000001)");
+    expect(calls[2]?.[1].select).toEqual(["clientdata"]);
+    expect(calls[2]?.[1].timeoutMs).toBe(LOOP_REQUEST_TIMEOUT_MS);
+    expect(calls[2]?.[1].maxBytes).toBe(LOOP_MAX_RESPONSE_BYTES);
 
     expect(result.flowsScanned).toBe(9);
     // Broken flow fails to parse; the 8 remaining all have Dataverse triggers.
@@ -314,6 +315,7 @@ describe("detectAutomationLoops failure modes", () => {
   it("maps a 403 on a definition read to the privilege envelope", async () => {
     const { client, get } = makeFakeClient();
     get.mockImplementation(async (path: string) => {
+      if (path === "EntityDefinitions") return TABLES;
       if (path === "workflows") {
         return {
           value: [
@@ -334,6 +336,52 @@ describe("detectAutomationLoops failure modes", () => {
     expect(result.error).toBe("missing prvReadWorkflow");
     expect(result.hint).toContain("read privilege on the Process");
     expect(result.docsUrl).toBe(DOCS_URL);
+  });
+});
+
+describe("detectAutomationLoops table matching", () => {
+  const flow = {
+    workflowid: "aaaaaaaa-0000-0000-0000-000000000009",
+    name: "Staff sync",
+    clientdata: JSON.stringify({
+      properties: {
+        definition: {
+          triggers: {
+            When: {
+              type: "OpenApiConnectionWebhook",
+              inputs: { parameters: { "subscriptionRequest/entityname": "contoso_staff" } },
+            },
+          },
+          actions: {
+            Update: {
+              inputs: {
+                host: { operationId: "UpdateRecord" },
+                parameters: { entityName: "contoso_staffset" },
+              },
+            },
+          },
+        },
+      },
+    }),
+  };
+
+  it("matches an irregular entity set name through metadata", async () => {
+    const { client, get } = makeFakeClient();
+    serveFlows(get, { value: [flow] });
+    const result = (await detectAutomationLoops(client, { maxFlows: 500 })) as LoopsResult;
+    expect(result.suspectedLoops.map((l) => [l.kind, l.tables])).toEqual([
+      ["self-loop", ["contoso_staff"]],
+    ]);
+  });
+
+  it("returns an error, not an empty result, when metadata cannot be read", async () => {
+    const { client, get } = makeFakeClient();
+    get
+      .mockResolvedValueOnce({ value: [flow] })
+      .mockRejectedValueOnce(new DataverseTimeoutError(LOOP_REQUEST_TIMEOUT_MS));
+    const result = (await detectAutomationLoops(client, { maxFlows: 500 })) as Envelope;
+    expect(result.error).toContain("Table metadata could not be read");
+    expect(result.hint).toContain("nothing was scanned");
   });
 });
 
@@ -372,7 +420,7 @@ describe("detectAutomationLoops time and size guards", () => {
     })) as LoopsResult;
 
     const paths = get.mock.calls.map((call) => String(call[0]));
-    expect(paths).toEqual(["workflows", `workflows(${accountId})`]);
+    expect(paths).toEqual(["workflows", "EntityDefinitions", `workflows(${accountId})`]);
     expect(paths.some((path) => path.includes("skiptoken"))).toBe(false);
     expect(result.truncated).toBe(true);
     expect(result.suspectedLoops).toHaveLength(1);
@@ -451,6 +499,7 @@ describe("detectAutomationLoops time and size guards", () => {
     const fixture = loadFixture<{ value: ListedFlow[] }>("automationLoops.flows.json");
     let reads = 0;
     get.mockImplementation(async (path: string) => {
+      if (path === "EntityDefinitions") return TABLES;
       if (path === "workflows") {
         return {
           value: fixture.value.map((row) => ({
@@ -495,7 +544,7 @@ describe("detectAutomationLoops time and size guards", () => {
     );
     serveFlows(get, { value: cycleFlows });
 
-    // now() is called for the deadline, the list timeout, and then per flow
+    // now() is called for the deadline, the list and metadata timeouts, and then per flow
     // (loop check, request timeout, one walk step). The call that gates cycle
     // search is the next one; from there the clock is past the budget.
     let calls = 0;
@@ -506,7 +555,7 @@ describe("detectAutomationLoops time and size guards", () => {
         budgetMs: 1_000,
         now: () => {
           calls += 1;
-          return calls >= 9 ? 5_000 : 0;
+          return calls >= 10 ? 5_000 : 0;
         },
       },
     )) as LoopsResult;
@@ -519,6 +568,7 @@ describe("detectAutomationLoops time and size guards", () => {
   it("returns a partial result when a definition read times out", async () => {
     const { client, get } = makeFakeClient();
     get.mockImplementation(async (path: string) => {
+      if (path === "EntityDefinitions") return TABLES;
       if (path === "workflows") {
         return {
           value: [
@@ -548,6 +598,7 @@ describe("detectAutomationLoops time and size guards", () => {
   it("counts an id that is not a GUID as a parse failure and does not request it", async () => {
     const { client, get } = makeFakeClient();
     get.mockImplementation(async (path: string) => {
+      if (path === "EntityDefinitions") return TABLES;
       if (path === "workflows") {
         return { value: [{ workflowid: "not-a-guid", name: "Bad id" }] };
       }
@@ -558,7 +609,7 @@ describe("detectAutomationLoops time and size guards", () => {
       maxFlows: 500,
     })) as LoopsResult;
 
-    expect(get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(2);
     expect(result.parseFailures).toBe(1);
     expect(result.flowsScanned).toBe(1);
     expect(result.suspectedLoops).toEqual([]);

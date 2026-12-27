@@ -82,6 +82,11 @@ describe("input schema", () => {
     expect(getFlowRuns.inputSchema.safeParse({ top: 100 }).success).toBe(true);
   });
 
+  it("accepts Dataverse sequential GUIDs, which are not RFC 4122 UUIDs", () => {
+    const flowId = "4f0c3b2a-7d1e-ee11-9ae7-000d3a1b2c3d";
+    expect(getFlowRuns.inputSchema.safeParse({ flowId }).success).toBe(true);
+  });
+
   it("rejects a non-uuid flowId and accepts a valid one", () => {
     expect(getFlowRuns.inputSchema.safeParse({ flowId: "not-a-uuid" }).success).toBe(
       false,

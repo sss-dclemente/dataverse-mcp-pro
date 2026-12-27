@@ -75,6 +75,10 @@ const LIST_TIMEOUT_HINT =
   "host to kill the tool. A previous build selected clientdata on this list and " +
   "hung for 840s on an org where one flow matched the filter, so a lower " +
   "maxFlows is not the fix.";
+const METADATA_HINT =
+  "The scan reads EntityDefinitions (LogicalName, EntitySetName) to match the table a " +
+  "flow triggers on with the tables flows write. Without it no loop can be detected, " +
+  "so nothing was scanned.";
 const NO_LOOPS_NOTE =
   "This check is definition-based and covers cloud flows only. Plug-in-side " +
   "loops surface as depth flags in analyze_plugin_performance — run it for the " +
@@ -101,18 +105,6 @@ interface RawWorkflow {
   clientdata?: string | null;
 }
 
-/**
- * Naive singular form of a Dataverse entity-set name so trigger tables
- * ("account") and write targets ("accounts") compare equal:
- * "ies" -> "y" ("opportunities" -> "opportunity"), else trim one trailing "s".
- */
-export function singularize(name: string): string {
-  const lower = name.toLowerCase();
-  if (lower.endsWith("ies")) return `${lower.slice(0, -3)}y`;
-  if (lower.endsWith("s")) return lower.slice(0, -1);
-  return lower;
-}
-
 interface FlowNode {
   id: string;
   name: string;
@@ -131,12 +123,22 @@ function isDataverseTrigger(node: JsonRecord): boolean {
   return JSON.stringify(inputs).toLowerCase().includes("commondataservice");
 }
 
-/** First parameter whose key mentions "entityname" (e.g. "subscriptionRequest/entityname"). */
-function entityFromParameters(parameters: JsonRecord): string | null {
+/**
+ * First parameter whose key mentions "entityname" (e.g. "subscriptionRequest/entityname").
+ * Triggers carry the logical name and write actions the entity-set name;
+ * logicalNames maps the latter so both compare equal.
+ */
+function entityFromParameters(
+  parameters: JsonRecord,
+  logicalNames: Map<string, string>,
+): string | null {
   for (const [key, value] of Object.entries(parameters)) {
     if (!key.toLowerCase().includes("entityname")) continue;
     const entity = asString(value);
-    if (entity !== null) return singularize(entity);
+    if (entity !== null) {
+      const name = entity.toLowerCase();
+      return logicalNames.get(name) ?? name;
+    }
   }
   return null;
 }
@@ -170,6 +172,7 @@ function collectWrites(
   depth: number,
   out: Set<string>,
   budget: WalkBudget,
+  logicalNames: Map<string, string>,
 ): void {
   if (budget.exceeded || budget.timedOut || depth > MAX_WALK_DEPTH) return;
   for (const value of Object.values(record)) {
@@ -189,11 +192,11 @@ function collectWrites(
     const operationId = asString(host?.["operationId"]);
     if (operationId !== null && WRITE_OPERATION_IDS.has(operationId)) {
       const parameters = asRecord(inputs?.["parameters"]) ?? {};
-      const entity = entityFromParameters(parameters);
+      const entity = entityFromParameters(parameters, logicalNames);
       if (entity !== null) out.add(entity);
     }
     for (const group of childGroups(node)) {
-      collectWrites(group, depth + 1, out, budget);
+      collectWrites(group, depth + 1, out, budget, logicalNames);
       if (budget.exceeded || budget.timedOut) return;
     }
   }
@@ -209,6 +212,7 @@ interface ParseLimits {
 function parseFlow(
   raw: RawWorkflow,
   limits: ParseLimits,
+  logicalNames: Map<string, string>,
 ): FlowNode | "unparseable" | "oversized" | "budget" {
   const clientdata = raw.clientdata;
   if (typeof clientdata !== "string" || clientdata.trim() === "") {
@@ -232,7 +236,7 @@ function parseFlow(
     const node = asRecord(value);
     if (node === null || !isDataverseTrigger(node)) continue;
     const parameters = asRecord(asRecord(node["inputs"])?.["parameters"]) ?? {};
-    const entity = entityFromParameters(parameters);
+    const entity = entityFromParameters(parameters, logicalNames);
     if (entity === null) continue;
     triggerTable = entity;
     hasFiltering = triggerHasFiltering(node, parameters);
@@ -248,7 +252,7 @@ function parseFlow(
     expired: limits.expired,
     timedOut: false,
   };
-  if (actions !== null) collectWrites(actions, 0, writes, walk);
+  if (actions !== null) collectWrites(actions, 0, writes, walk, logicalNames);
   // A partial walk would report a loop the rest of the definition might not
   // support, or miss the write that closes one. Drop the flow instead.
   if (walk.timedOut) return "budget";
@@ -430,6 +434,31 @@ export async function detectAutomationLoops(
     const extraPage =
       typeof response["@odata.nextLink"] === "string" && response["@odata.nextLink"] !== "";
 
+    // Keyed by entity-set name. Fails the call when unreadable: without it a
+    // write to "accounts" never matches a trigger on "account", and an empty
+    // result would read as "no loops".
+    const logicalNames = new Map<string, string>();
+    if (rows.length > 0) {
+      try {
+        const tables = await client.get<{
+          value?: Array<{ LogicalName?: string; EntitySetName?: string | null }>;
+        }>("EntityDefinitions", {
+          select: ["LogicalName", "EntitySetName"],
+          timeoutMs: requestTimeoutMs(deadline - now(), requestTimeout),
+        });
+        for (const t of tables.value ?? []) {
+          if (t.LogicalName && t.EntitySetName) {
+            logicalNames.set(t.EntitySetName.toLowerCase(), t.LogicalName);
+          }
+        }
+      } catch (err) {
+        return errorEnvelope(
+          `Table metadata could not be read: ${toErrorEnvelope(err).error}`,
+          { hint: METADATA_HINT },
+        );
+      }
+    }
+
     let parseFailures = 0;
     let skippedOversized = 0;
     let processed = 0;
@@ -471,7 +500,7 @@ export async function detectAutomationLoops(
       const definition: RawWorkflow = { workflowid: id };
       if (raw.name !== undefined) definition.name = raw.name;
       if (detail?.clientdata !== undefined) definition.clientdata = detail.clientdata;
-      const parsed = parseFlow(definition, parseLimits);
+      const parsed = parseFlow(definition, parseLimits, logicalNames);
       if (parsed === "budget") {
         stoppedEarly = true;
         break;
