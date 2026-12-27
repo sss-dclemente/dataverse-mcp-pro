@@ -14,6 +14,9 @@ nessa leitura fica dito em concreto.
   neste ramo e não está publicada.
 - 21 ferramentas. `analyze_business_rules` e os playbooks de consultor entram
   na 0.4.0.
+- Por publicar, a seguir à 0.4.0: `check_user_access`, `audit_roles_and_sharing` e
+  `find_unused_d365_apps` (24 ferramentas). Corridas uma vez numa org
+  real; falta comparar `check_user_access` com o Check Access da app.
 - Playbooks de consultor (Go-live / Incident / Assessment) em `docs/consultants.md`.
 - `detect_automation_loops` excedeu o tempo (840 s) numa org com um único cloud
   flow activado. A 0.4.0 inclui a correção: prazo por pedido, orçamento do
