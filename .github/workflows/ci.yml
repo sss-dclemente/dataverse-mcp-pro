@@ -21,3 +21,5 @@ jobs:
       # broken pack fails the PR, not only the v* tag. Match release.yml:
       # call the script directly (`npm run verify:package` rebuilds).
       - run: node scripts/verify-package.mjs
+      # Packs the Claude Desktop extension and boots it from its own node_modules.
+      - run: node scripts/build-mcpb.mjs
