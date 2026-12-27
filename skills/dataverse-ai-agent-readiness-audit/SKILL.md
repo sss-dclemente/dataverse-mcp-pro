@@ -194,7 +194,8 @@ Write `data.json`:
   of the result: `truncated`, `flowsTruncated`, `flowsScanTruncated`, `actionsTruncated`,
   `truncationNotes`, a `null` section, **any** line in `sectionNotes`, or a line in `notes`
   or a hint about a cap, a failure, a skipped or unread part, or time running out. When in
-  doubt, `partial`. Only two exceptions: the `sectionNotes` line about hidden or Microsoft
+  doubt, `partial`. Only three exceptions: the two notes `list_agents` always returns
+  (agents the user cannot read, "Not covered: channels"), the `sectionNotes` line about hidden or Microsoft
   platform steps left out, and flags that only shorten the printed list (`listTruncated`,
   `usersTruncated`, `columnsTruncated`, `ownTablesTruncated`).
 - `copilot_credit_reports` needs `window`.
@@ -270,7 +271,7 @@ def extra_rows(d, lights, row, i):
     worst = max((s[1] for s in scored), default=0); v = lights.values()
     if worst == 3 or any(f.get("blocker") for f in d["findings"]): return ("Não pronto", "Not ready")[i]
     roles = ran(d, "audit_roles_and_sharing") or ran(d, "security_roles_export")
-    if not ran(d, "agent_inventory") or not roles: return ("Inconclusivo, falta evidência mínima", "Inconclusive, minimum evidence missing")[i]
+    if not (ran(d, "list_agents") or ran(d, "agent_inventory")) or not roles: return ("Inconclusivo, falta evidência mínima", "Inconclusive, minimum evidence missing")[i]
     if worst == 2 or any(x != "green" for x in v): return ("Pronto com condições", "Ready with conditions")[i]
     return ("Pronto", "Ready")[i]
 
