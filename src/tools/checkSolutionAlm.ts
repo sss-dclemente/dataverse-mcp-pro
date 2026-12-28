@@ -255,16 +255,19 @@ export async function checkSolutionAlm(client: Client, budgetMs = SCAN_BUDGET_MS
       const rows = ofManaged.rows;
       // Active holds every unmanaged solution, so its internal links matter. It can be huge:
       // read it last and with its own cap, so it never displaces the managed ones.
-      if (unmanaged.length > 1 && membershipComplete) {
-        const ofActive = await dependencies((id) => `dependentcomponentbasesolutionid eq ${id}`, [ACTIVE_SOLUTION]);
-        if (ofActive.truncated) {
+      if (unmanaged.length > 0) {
+        const ofActive = membershipComplete
+          ? await attempt("Dependencies of unmanaged solutions", () =>
+              dependencies((id) => `dependentcomponentbasesolutionid eq ${id}`, [ACTIVE_SOLUTION]),
+            )
+          : null;
+        if (ofActive === null || ofActive.truncated) {
           notes.push(
-            "Dependencies of unmanaged solutions were read in part: more circular dependencies between them may exist.",
+            `Dependencies of unmanaged solutions were ${ofActive === null ? "not checked" : "read in part"}: ` +
+              "circular dependencies that involve them may be missing.",
           );
         }
-        rows.push(...ofActive.rows);
-      } else if (unmanaged.length > 1) {
-        notes.push("Circular dependencies between unmanaged solutions were not checked: their components were not all read.");
+        rows.push(...(ofActive?.rows ?? []));
       }
       const edges = new Map<string, Set<string>>();
       const evidence = new Map<string, { count: number; examples: unknown[] }>();

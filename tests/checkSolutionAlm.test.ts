@@ -72,7 +72,15 @@ describe("check", () => {
     const result = await run([{ match: "solutioncomponents?", body: { value } }]);
     expect(result.componentsOnlyInDefaultSolution).toBeNull();
     expect(result.circularDependencies.map((c: { solutions: string[] }) => c.solutions)).toEqual([["Base", "Sales"]]);
-    expect(result.notes.join()).toContain("between unmanaged solutions were not checked");
+    expect(result.notes.join()).toContain("Dependencies of unmanaged solutions were not checked");
+  });
+
+  it("keeps managed cycles when the Active read fails", async () => {
+    const result = await run([
+      { match: "$filter=dependentcomponentbasesolutionid eq fd140aae", status: 500, body: { error: { message: "too slow" } } },
+    ]);
+    expect(result.circularDependencies.map((c: { solutions: string[] }) => c.solutions)).toEqual([["Base", "Sales"]]);
+    expect(result.notes.join()).toMatch(/too slow.*Dependencies of unmanaged solutions were not checked/);
   });
 
   it("reports unmanaged solutions in production and leaves Microsoft and built-in ones out", async () => {
