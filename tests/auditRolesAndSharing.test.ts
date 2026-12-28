@@ -62,6 +62,14 @@ describe("sweep", () => {
     expect(notes.filter((n: string) => n.includes("does not exist"))).toHaveLength(3);
   });
 
+  it("leaves the SYSTEM account out of role holders", async () => {
+    const renamed = JSON.parse(JSON.stringify(routes).replaceAll('"Old"', '"SYSTEM"')) as Route[];
+    const { systemAdministrators: admins, broadRoles, directShares } = await run(renamed);
+    expect(admins).toMatchObject({ count: 3, enabledCount: 3 });
+    expect(broadRoles.items[1]).toMatchObject({ name: "Purger", disabledUsers: 0 });
+    expect(directShares.topPrincipals[1]).not.toHaveProperty("isDisabled");
+  });
+
   it("leaves the SYSTEM account out of disabled users", async () => {
     const { disabledUsersWithAccess: disabled } = await run([
       {
