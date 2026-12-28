@@ -17,12 +17,12 @@ const scripts = [
   { webresourceid: id("e3"), name: "msdyn_/x.js", content: b64("new_code") },
   { webresourceid: id("e4"), name: "cc_Contoso.Control/bundle.js", content: b64("new_code") },
 ];
-const step = (n: string, attrs: string, table: string) => ({
+const step = (n: string, attrs: string, table: string | null) => ({
   sdkmessageprocessingstepid: id(n),
   name: `Step ${n}`,
   filteringattributes: attrs,
   statecode: 0,
-  sdkmessagefilterid: { primaryobjecttypecode: table },
+  sdkmessagefilterid: table === null ? null : { primaryobjecttypecode: table },
 });
 const routes: Route[] = [
   { match: "EntityDefinitions(LogicalName='account')", body: { MetadataId: id("c1"), LogicalName: "x" } },
@@ -36,6 +36,7 @@ const routes: Route[] = [
       step("91", "name,new_code", "account"),
       step("92", "new_codes", "account"),
       step("93", "new_code", "contact"),
+      step("94", "new_code", null),
     ),
   },
   { match: "workflows?", body: list(...flows) },
@@ -73,16 +74,28 @@ it("lists tracked dependencies and marks the ones that block deletion", async ()
     blockDeletion: 1,
     byType: { view: 1, form: 1 },
     items: [
-      { type: "view", id: id("a2"), name: "Active accounts", blocksDeletion: false },
       { type: "form", id: id("a1"), name: "Account main", blocksDeletion: true },
+      { type: "view", id: id("a2"), name: "Active accounts", blocksDeletion: false },
     ],
   });
+});
+
+it("says when the dependency list is cut, and keeps the blocking ones", async () => {
+  const many = Array.from({ length: 201 }, (_, i) => dep(String(i), 26));
+  const { trackedDependencies, notes } = await run([
+    { match: "RetrieveDependentComponents(", body: list(...many, dep("a1", 60)) },
+  ]);
+  expect(trackedDependencies).toMatchObject({ total: 202, items: { length: 200, 0: { id: id("a1") } } });
+  expect(notes.join()).toContain("lists 200 of 202");
 });
 
 it("finds the column in step filters, flows and scripts", async () => {
   const result = await run();
   expect(result.textMatches).toEqual({
-    pluginSteps: [{ id: id("91"), name: "Step 91", enabled: true }],
+    pluginSteps: [
+      { id: id("91"), name: "Step 91", enabled: true },
+      { id: id("94"), name: "Step 94", enabled: true, allTables: true },
+    ],
     cloudFlows: [{ id: id("f1"), name: "Uses it" }],
     javascript: [{ id: id("e1"), name: "new_/form.js" }],
   });

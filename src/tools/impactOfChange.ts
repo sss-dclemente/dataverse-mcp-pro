@@ -12,7 +12,8 @@ const MAX_FLOWS = 500;
 const MAX_SCRIPTS = 1000;
 // Names are cheap, and most belong to Microsoft: drop those before the cap on content.
 const MAX_NAMES = 20_000;
-const MAX_STEPS = 500;
+// Every step in the org that names such a column, before the table check: keep it far above that.
+const MAX_STEPS = 5000;
 const MAX_LISTED = 200;
 const TYPE_TABLE = 1;
 const TYPE_COLUMN = 2;
@@ -90,9 +91,14 @@ export async function impactOfChange(
   const blocking = await attempt("Dependencies that block deletion", () =>
     dependents("RetrieveDependenciesForDelete"),
   );
+  const blocks = (d: { id: string }): number => Number(blocking?.has(d.id) ?? false);
+  // Blocking ones first, so the cap on the list cannot hide them behind the others.
   const tracked = [...new Map([...(usedBy ?? []), ...(blocking ?? [])]).values()].sort(
-    (a, b) => a.type - b.type || a.id.localeCompare(b.id),
+    (a, b) => blocks(b) - blocks(a) || a.type - b.type || a.id.localeCompare(b.id),
   );
+  if (tracked.length > MAX_LISTED) {
+    notes.push(`trackedDependencies lists ${MAX_LISTED} of ${tracked.length}, the ones that block deletion first.`);
+  }
   const names = await readNames(client, tracked.slice(0, MAX_LISTED), deadline);
   const byType: Record<string, number> = {};
   for (const d of tracked) byType[typeName(d.type)] = (byType[typeName(d.type)] ?? 0) + 1;
@@ -146,16 +152,20 @@ export async function impactOfChange(
               deadline,
             );
             if (truncated) notes.push(`Plug-in steps: stopped at ${MAX_STEPS} rows.`);
+            // A step without a message filter runs on every table.
+            const tableOf = (s: Row): string | null =>
+              str((s["sdkmessagefilterid"] as Row | null | undefined)?.["primaryobjecttypecode"]);
             return rows
               .filter(
                 (s) =>
                   mentions(str(s["filteringattributes"]) ?? "", column) &&
-                  (s["sdkmessagefilterid"] as Row | null | undefined)?.["primaryobjecttypecode"] === table,
+                  (!s["sdkmessagefilterid"] || tableOf(s) === table),
               )
               .map((s) => ({
                 id: guidKey(s["sdkmessageprocessingstepid"]),
                 name: str(s["name"]) ?? "(unnamed)",
                 enabled: Number(s["statecode"]) === 0,
+                ...(s["sdkmessagefilterid"] ? {} : { allTables: true }),
               }));
           }),
           cloudFlows: await inList(

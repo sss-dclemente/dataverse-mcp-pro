@@ -8,6 +8,7 @@ Answers "what breaks if I change or delete this column?".
   [Show dependencies](https://learn.microsoft.com/power-apps/maker/data-platform/view-component-dependencies).
 - `textMatches` (only with `column`): places found by searching for the column name.
   - `pluginSteps`: steps on the table with the column in their filtering attributes.
+    `allTables: true` marks a step registered for every table.
   - `cloudFlows`: solution-aware flows whose definition names the column.
   - `javascript`: web resources whose code names the column. Microsoft's are skipped.
 
