@@ -189,6 +189,21 @@ describe("deprecated controls", () => {
     expect(JSON.stringify(result["truncationNotes"])).toContain("before every form was read");
   });
 
+  it.each([
+    ["keeps the table grids", [{ primaryentitytypecode: "lead", controldescriptionxml: xml("MscrmControls.Knob.ArcKnobControl") }], 1],
+    ["does not call the org modern", [], 0],
+  ])("%s when the form ids time out", async (_name, tables, total) => {
+    const { client, get } = makeFakeClient();
+    get.mockImplementation(async (set: string) => {
+      if (set === "systemforms") throw new DataverseTimeoutError(1);
+      return { value: set === "customcontroldefaultconfigs" ? tables : [] };
+    });
+    const result = (await modernizationReport(client, { top: 25 })) as unknown as Record<string, unknown>;
+    expect(result["deprecatedControls"]).toMatchObject({ total });
+    expect(JSON.stringify(result["truncationNotes"])).toContain("before every form was read");
+    expect(result["hint"]).toBeUndefined();
+  });
+
   it("keeps the report when forms cannot be read", async () => {
     const { client, get } = makeFakeClient();
     get.mockImplementation(async (set: string) => {

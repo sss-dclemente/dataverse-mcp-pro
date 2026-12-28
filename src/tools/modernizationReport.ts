@@ -3,6 +3,7 @@ import { defineTool } from "./types.js";
 import { errorEnvelope, toErrorEnvelope } from "../errors.js";
 import {
   DataverseHttpError,
+  DataverseTimeoutError,
   getDefaultClient,
   type DataverseClient,
 } from "../dataverse/client.js";
@@ -38,7 +39,7 @@ const BUSINESS_RULES_THRESHOLD = 25;
 const DEPRECATED_CONTROLS: Array<[fragment: string, control: string, since: string]> = [
   ["Grid.GridControl", "Editable Grid", "2026-03"],
   ["Grid.PCFGridControl", "Power Apps read-only grid", "2026-03"],
-  ["Grid.ReadOnlyGrid", "Legacy read-only grid", "before 2026"],
+  ["Grid.ReadOnlyGrid", "Legacy read-only grid", "2022-04"],
   ["NumberInput", "Number input", "2023-01"],
   ["StarRating", "Star rating", "2023-01"],
   ["AutoComplete", "Autocomplete", "2023-01"],
@@ -191,7 +192,11 @@ async function scanControls(
     { select: ["formid"], filter: "formactivationstate eq 1" },
     MAX_FORMS,
     deadline,
-  );
+  ).catch((err: unknown) => {
+    // The table grids already read are worth more than an error.
+    if (err instanceof DataverseTimeoutError) return { rows: [], truncated: true };
+    throw err;
+  });
   const forms = await getRowsByIds(
     client,
     "systemforms",
@@ -402,7 +407,8 @@ export async function modernizationReport(
     dialogs.rows.length === 0 &&
     businessRules.rows.length === 0 &&
     bpfs.rows.length === 0 &&
-    controls?.total === 0;
+    controls?.total === 0 &&
+    !controls.truncated;
 
   return {
     categories: {
