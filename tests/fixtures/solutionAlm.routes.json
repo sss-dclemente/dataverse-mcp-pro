@@ -182,6 +182,43 @@
     }
   },
   {
+    "match": "$filter=dependentcomponentbasesolutionid eq fd140aae-4df4-11dd-bd17-0019b9312238",
+    "body": {
+      "value": [
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-0000000000e2",
+          "dependentcomponenttype": 29,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-000000000099",
+          "requiredcomponenttype": 2,
+          "requiredcomponentparentid": "00000000-0000-0000-0000-0000000000d1",
+          "requiredcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238"
+        },
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-0000000000e1",
+          "dependentcomponenttype": 29,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-0000000000e2",
+          "requiredcomponenttype": 29,
+          "requiredcomponentparentid": null,
+          "requiredcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238"
+        },
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-0000000000e1",
+          "dependentcomponenttype": 29,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-0000000000f1",
+          "requiredcomponenttype": 61,
+          "requiredcomponentparentid": null,
+          "requiredcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238"
+        }
+      ]
+    }
+  },
+  {
     "match": "dependencies?",
     "body": {
       "value": [
@@ -234,36 +271,6 @@
           "requiredcomponenttype": 1,
           "requiredcomponentparentid": null,
           "requiredcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000c1"
-        },
-        {
-          "dependentcomponentobjectid": "00000000-0000-0000-0000-0000000000e2",
-          "dependentcomponenttype": 29,
-          "dependentcomponentparentid": null,
-          "dependentcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238",
-          "requiredcomponentobjectid": "00000000-0000-0000-0000-000000000099",
-          "requiredcomponenttype": 2,
-          "requiredcomponentparentid": "00000000-0000-0000-0000-0000000000d1",
-          "requiredcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238"
-        },
-        {
-          "dependentcomponentobjectid": "00000000-0000-0000-0000-0000000000e1",
-          "dependentcomponenttype": 29,
-          "dependentcomponentparentid": null,
-          "dependentcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238",
-          "requiredcomponentobjectid": "00000000-0000-0000-0000-0000000000e2",
-          "requiredcomponenttype": 29,
-          "requiredcomponentparentid": null,
-          "requiredcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238"
-        },
-        {
-          "dependentcomponentobjectid": "00000000-0000-0000-0000-0000000000e1",
-          "dependentcomponenttype": 29,
-          "dependentcomponentparentid": null,
-          "dependentcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238",
-          "requiredcomponentobjectid": "00000000-0000-0000-0000-0000000000f1",
-          "requiredcomponenttype": 61,
-          "requiredcomponentparentid": null,
-          "requiredcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238"
         }
       ]
     }

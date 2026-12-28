@@ -35,10 +35,12 @@ describe("check", () => {
   it("finds cycles between managed solutions and between unmanaged ones", async () => {
     const { circularDependencies, requests } = await run();
     // Links inside one managed solution stay on the server; links inside Active are read.
-    const { url } = requests.find((r: { url: string }) => r.url.includes("dependencies?"));
-    expect(url).toMatch(/\(dependentcomponentbasesolutionid eq (\S+) and requiredcomponentbasesolutionid ne \1\)/);
-    expect(url).toContain("dependentcomponentbasesolutionid eq fd140aae-4df4-11dd-bd17-0019b9312238");
-    expect(url).not.toContain("ne fd140aae");
+    // Active is a request of its own, after the managed ones: its size must not displace them.
+    const urls = requests.map((r: { url: string }) => r.url).filter((u: string) => u.includes("dependencies?"));
+    expect(urls).toHaveLength(2);
+    expect(urls[0]).toMatch(/\(dependentcomponentbasesolutionid eq (\S+) and requiredcomponentbasesolutionid ne \1\)/);
+    expect(urls[0]).not.toContain("fd140aae");
+    expect(urls[1]).toContain("$filter=dependentcomponentbasesolutionid eq fd140aae-4df4-11dd-bd17-0019b9312238");
     expect(circularDependencies.map((c: { solutions: string[] }) => c.solutions)).toEqual([
       ["Base", "Sales"],
       ["Dev1", "Dev2"],
@@ -62,6 +64,15 @@ describe("check", () => {
       ],
     });
     expect(result.componentsOnlyInDefaultSolution).toBe(1);
+  });
+
+  it("claims nothing about unmanaged solutions when their components were not all read", async () => {
+    const all = (routes.find((r) => r.match === "solutioncomponents?")!.body as { value: object[] }).value;
+    const value = Array.from({ length: 50_001 }, (_, i) => all[i % all.length]);
+    const result = await run([{ match: "solutioncomponents?", body: { value } }]);
+    expect(result.componentsOnlyInDefaultSolution).toBeNull();
+    expect(result.circularDependencies.map((c: { solutions: string[] }) => c.solutions)).toEqual([["Base", "Sales"]]);
+    expect(result.notes.join()).toContain("between unmanaged solutions were not checked");
   });
 
   it("reports unmanaged solutions in production and leaves Microsoft and built-in ones out", async () => {

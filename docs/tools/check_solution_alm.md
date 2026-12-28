@@ -9,7 +9,7 @@ Solutions from Microsoft publishers are left out.
 | `unmanagedSolutions` | Unmanaged solutions, with publisher and `patchOf`. A note appears when the environment is production. |
 | `circularDependencies` | Groups of solutions that depend on each other, with the number of dependencies per link and up to 3 examples. [Neither solution can be uninstalled](https://learn.microsoft.com/troubleshoot/power-platform/dataverse/working-with-solutions/circular-dependencies-between-solutions). |
 | `sharedComponents` | Components held by more than one unmanaged solution. A patch counts as its parent. Microsoft [advises against this](https://learn.microsoft.com/power-platform/alm/organize-solutions). |
-| `componentsOnlyInDefaultSolution` | Number of components in the Common Data Services Default Solution and in no other unmanaged solution. |
+| `componentsOnlyInDefaultSolution` | Number of components in the Common Data Services Default Solution and in no other unmanaged solution. `null` when the components were not all read. |
 | `pendingUpgrades` | `<name>_Upgrade` solutions still next to `<name>`. They [block the next upgrade](https://learn.microsoft.com/troubleshoot/power-platform/dataverse/working-with-solutions/upgrade-fails-pending-upgrade). |
 | `environmentVariablesWithoutValue` | Names of variables with neither a default nor a current value. Values are never read. |
 

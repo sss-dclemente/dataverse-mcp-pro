@@ -210,8 +210,10 @@ export async function checkSolutionAlm(client: Client, budgetMs = SCAN_BUDGET_MS
         holder.solutions.add(rootOf(guidKey(c["_solutionid_value"])));
         holders.set(id, holder);
       }
-      return { truncated };
+      return !truncated;
     });
+    // With part of the rows, a shared component can look like it belongs to one solution only.
+    const membershipComplete = membership === true;
     const ownSolutions = (id: string): string[] =>
       [...(holders.get(id)?.solutions ?? [])].filter((s) => s !== CDS_DEFAULT_SOLUTION);
 
@@ -234,29 +236,36 @@ export async function checkSolutionAlm(client: Client, budgetMs = SCAN_BUDGET_MS
       return candidates.length === 1 ? candidates[0]! : null;
     };
     const circular = await attempt("Circular dependencies", async () => {
-      const bases = [...managed, ...(unmanaged.length > 1 ? [ACTIVE_SOLUTION] : [])];
-      const { rows, truncated } = await getRowsByIds(
-        client,
-        "dependencies",
-        // Most rows link components of one managed solution: leave those on the server.
-        // Active holds every unmanaged solution, so its internal links do matter.
-        (id) =>
-          id === ACTIVE_SOLUTION
-            ? `dependentcomponentbasesolutionid eq ${id}`
-            : `(dependentcomponentbasesolutionid eq ${id} and requiredcomponentbasesolutionid ne ${id})`,
-        bases,
-        {
-          select: ["dependent", "required"].flatMap((side) => [
-            `${side}componentobjectid`,
-            `${side}componenttype`,
-            `${side}componentparentid`,
-            `${side}componentbasesolutionid`,
-          ]),
-        },
-        MAX_ROWS,
-        deadline,
+      const select = ["dependent", "required"].flatMap((side) => [
+        `${side}componentobjectid`,
+        `${side}componenttype`,
+        `${side}componentparentid`,
+        `${side}componentbasesolutionid`,
+      ]);
+      const dependencies = (where: (id: string) => string, bases: string[]) =>
+        getRowsByIds(client, "dependencies", where, bases, { select }, MAX_ROWS, deadline);
+      // Most rows link components of one managed solution: leave those on the server.
+      const ofManaged = await dependencies(
+        (id) => `(dependentcomponentbasesolutionid eq ${id} and requiredcomponentbasesolutionid ne ${id})`,
+        managed,
       );
-      if (truncated) notes.push("Dependencies were read in part: more circular dependencies may exist.");
+      if (ofManaged.truncated) {
+        notes.push("Dependencies of managed solutions were read in part: more circular dependencies may exist.");
+      }
+      const rows = ofManaged.rows;
+      // Active holds every unmanaged solution, so its internal links matter. It can be huge:
+      // read it last and with its own cap, so it never displaces the managed ones.
+      if (unmanaged.length > 1 && membershipComplete) {
+        const ofActive = await dependencies((id) => `dependentcomponentbasesolutionid eq ${id}`, [ACTIVE_SOLUTION]);
+        if (ofActive.truncated) {
+          notes.push(
+            "Dependencies of unmanaged solutions were read in part: more circular dependencies between them may exist.",
+          );
+        }
+        rows.push(...ofActive.rows);
+      } else if (unmanaged.length > 1) {
+        notes.push("Circular dependencies between unmanaged solutions were not checked: their components were not all read.");
+      }
       const edges = new Map<string, Set<string>>();
       const evidence = new Map<string, { count: number; examples: unknown[] }>();
       for (const d of rows) {
@@ -312,7 +321,7 @@ export async function checkSolutionAlm(client: Client, budgetMs = SCAN_BUDGET_MS
     });
 
     const outsideSolutions =
-      membership === null
+      !membershipComplete
         ? null
         : [...holders.values()].filter(
             (h) => h.solutions.has(CDS_DEFAULT_SOLUTION) && ownSolutions(h.id).length === 0,
