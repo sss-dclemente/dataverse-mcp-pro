@@ -97,7 +97,7 @@ export async function impactOfChange(
     (a, b) => blocks(b) - blocks(a) || a.type - b.type || a.id.localeCompare(b.id),
   );
   if (tracked.length > MAX_LISTED) {
-    notes.push(`trackedDependencies lists ${MAX_LISTED} of ${tracked.length}, the ones that block deletion first.`);
+    notes.push(`trackedDependencies lists ${MAX_LISTED} of ${tracked.length}${blocking === null ? "" : ", the ones that block deletion first"}.`);
   }
   const names = await readNames(client, tracked.slice(0, MAX_LISTED), deadline);
   const byType: Record<string, number> = {};
