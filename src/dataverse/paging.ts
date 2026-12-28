@@ -103,9 +103,9 @@ export function guidKey(value: unknown): string {
   return String(value ?? "").toLowerCase();
 }
 
-/** Name with a Microsoft publisher prefix (msdyn_, msdynmkt_, mspp_...). */
+/** Name with a known Microsoft publisher prefix (msdyn_, msdynmkt_, mspp_...). Not every one is listed. */
 export function hasMicrosoftPrefix(name: string): boolean {
-  return /^(msdyn|msft|mspp|mserp|mscrm|adx)[a-z0-9]*_/i.test(name);
+  return /^(msdyn|msevtmgt|msfp|msft|msgdpr|mspcat|mspp|mserp|mscrm|adx)[a-z0-9]*_/i.test(name);
 }
 
 /** Rows of an expanded collection-valued navigation property. */

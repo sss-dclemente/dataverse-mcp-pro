@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { hasMicrosoftPrefix } from "../src/dataverse/paging.js";
 import { environmentComplexity, environmentComplexityTool } from "../src/tools/environmentComplexity.js";
 import { fakeOrg, loadRoutes, type Route } from "./fakeOrg.js";
 
@@ -70,4 +71,9 @@ it("warns above 100 rollup columns", async () => {
 it("returns an error when nothing can be read", async () => {
   const result = await run([{ match: "", status: 403, body: { error: { message: "denied" } } }]);
   expect(result).toMatchObject({ error: expect.any(String), hint: expect.stringContaining("denied") });
+});
+
+it("knows Microsoft prefixes beyond msdyn", () => {
+  expect(["msfp_survey", "msevtmgt_event", "msdynmkt_x"].every(hasMicrosoftPrefix)).toBe(true);
+  expect(["new_order", "msc_order", "account"].some(hasMicrosoftPrefix)).toBe(false);
 });

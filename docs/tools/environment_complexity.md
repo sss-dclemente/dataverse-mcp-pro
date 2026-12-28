@@ -10,7 +10,7 @@ Counts how big and how customized an environment is, for scoping and estimates.
 
 What to know before quoting it:
 
-- Tables, columns, apps and scripts with a Microsoft prefix (`msdyn_`, `mspp_`...) are
+- Tables, columns, apps and scripts with a known Microsoft prefix (`msdyn_`, `mspp_`...) are
   left out, as are `Microsoft.*` plug-ins. Solutions from other vendors are counted.
 - Forms and processes are counted whoever made them.
 - Cloud flows are counted for the environment. Use `what_runs_on_table` for one table.

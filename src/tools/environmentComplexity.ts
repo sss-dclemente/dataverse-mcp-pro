@@ -211,7 +211,7 @@ export async function environmentComplexity(
     },
     hotspots,
     notes: [
-      "Counts show size, not quality. Names with a Microsoft prefix are left out, except in forms and processes.",
+      "Counts show size, not quality. Names with a known Microsoft prefix are left out, except in forms and processes.",
       ...notes,
     ],
     ...(rollups !== null && rollups > ROLLUP_WARNING ? { docsUrl: DOCS_URL } : {}),
