@@ -26,6 +26,7 @@ import { listAgentsTool } from "./listAgents.js";
 import { checkSolutionAlmTool } from "./checkSolutionAlm.js";
 import { environmentComplexityTool } from "./environmentComplexity.js";
 import { whatChangedTool } from "./whatChanged.js";
+import { impactOfChangeTool } from "./impactOfChange.js";
 
 /** All tools exposed by the server. Add new tool modules here. */
 export const tools: AnyToolDefinition[] = [
@@ -56,4 +57,5 @@ export const tools: AnyToolDefinition[] = [
   checkSolutionAlmTool,
   environmentComplexityTool,
   whatChangedTool,
+  impactOfChangeTool,
 ];
