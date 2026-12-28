@@ -32,6 +32,7 @@ about to tag.
 8. `find_unused_d365_apps` with `includeInUse: true` → an app you know is used must not come back `probably-unused` or `light`.
 9. `list_agents` → open one agent in Copilot Studio and compare sign-in, tools, knowledge and triggers. `runsAs` must match each tool's credential setting. `capabilities: null` everywhere means `botcomponents` cannot be read.
 10. `check_solution_alm` → `environmentType` must match the admin center, and no section may be `null`. Open one reported cycle and confirm it with **Show dependencies** on the example component.
+11. `modernization_report` → `deprecatedControls` must not be `null`. Put an Editable Grid on one table and check that it is listed with the right `controlName`.
 
 Do not tag and do not `npm publish` from the honesty PR. Live smoke is a human step after merge.
 

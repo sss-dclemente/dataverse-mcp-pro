@@ -55,14 +55,17 @@ export async function getRows(
   }
 }
 
-/** getRows for a list of GUIDs, split into `field eq id or ...` filters. */
+/**
+ * getRows for a list of GUIDs, split into `field eq id or ...` filters. A `filter`
+ * applies on top. Out of time, it returns the rows it has with truncated: true.
+ */
 export async function getRowsByIds(
   client: Pick<DataverseClient, "get">,
   entitySet: string,
   /** Column to match, or the whole condition for one id. */
   field: string | ((id: string) => string),
   ids: Iterable<string>,
-  options: Omit<QueryOptions, "top" | "filter">,
+  options: Omit<QueryOptions, "top">,
   maxRows: number,
   deadline?: number,
 ): Promise<RowsResult> {
@@ -73,19 +76,19 @@ export async function getRowsByIds(
     if (rows.length >= maxRows || (deadline !== undefined && Date.now() >= deadline)) {
       return { rows, truncated: true };
     }
-    const filter = unique
+    const byId = unique
       .slice(i, i + ID_CHUNK_SIZE)
       .map((id) => (typeof field === "string" ? `${field} eq ${id}` : field(id)))
       .join(" or ");
-    const chunk = await getRows(
-      client,
-      entitySet,
-      { ...options, filter },
-      maxRows - rows.length,
-      deadline,
-    );
-    rows.push(...chunk.rows);
-    truncated ||= chunk.truncated;
+    const filter = options.filter === undefined ? byId : `(${byId}) and ${options.filter}`;
+    try {
+      const chunk = await getRows(client, entitySet, { ...options, filter }, maxRows - rows.length, deadline);
+      rows.push(...chunk.rows);
+      truncated ||= chunk.truncated;
+    } catch (err) {
+      if (err instanceof DataverseTimeoutError) return { rows, truncated: true };
+      throw err;
+    }
   }
   return { rows, truncated };
 }

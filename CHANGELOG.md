@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `check_solution_alm`: circular dependencies between solutions, components in several
   unmanaged solutions, unmanaged solutions and environment type, pending upgrades, and
   environment variables without a value.
+- `modernization_report` lists forms, dashboards and table grids that use deprecated controls.
 - `list_agents`: inventory of Copilot Studio agents with sign-in, access, tools and whose
   connection they use, HTTP calls, knowledge, triggers and exposure flags. The agent
   readiness skill uses it first and needs the client export only for channels and sharing.

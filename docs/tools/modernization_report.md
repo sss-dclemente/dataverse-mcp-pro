@@ -15,6 +15,16 @@ start migrating. Queries the `workflow` (process) table once per category:
 - **Business process flows** (`category eq 4`) — counted for context only
   (informational, not deprecated); no item list is returned.
 
+It also returns `deprecatedControls`: active forms, dashboards and table default grids
+that use a control on [Microsoft's deprecation list](https://learn.microsoft.com/power-platform/important-changes-coming),
+such as the Editable Grid and the Power Apps read-only grid (deprecated March 2026).
+Unmanaged ones come first. Managed ones are changed by their publisher.
+
+- Microsoft publishes display names, not technical names. The technical names matched here
+  come from the control manifests of a live org, so check `controlName` before quoting it.
+- **Not covered:** a control set on a single view, Calendar control V1, Flip Label,
+  canvas apps and custom pages.
+
 Each category reports `total` and `active` (`statecode eq 1`) counts. Item
 lists contain **active** processes only, sorted by `modifiedon` descending and
 capped at `top` per category. Findings, sorted `high` → `low`:
@@ -24,6 +34,8 @@ capped at `top` per category. Findings, sorted `high` → `low`:
 - **medium** — `active-classic-workflows`: any active classic workflow.
   Background workflows should move to cloud flows; real-time (sync) workflows
   need a plug-in or stay as-is. Evidence includes sync vs async counts.
+- **medium** — `deprecated-controls`: forms or table grids with a deprecated control
+  (`low` when all of them are managed).
 - **low** — `classic-workflow-drafts`: more than 10 inactive classic
   workflows (cleanup candidate).
 - **low** — `business-rules-inventory`: more than 25 active business rules
@@ -83,6 +95,25 @@ Part of the free, open-source tool set — no license key required.
     "businessRules": { "total": 30, "active": 30, "items": ["..."] },
     "businessProcessFlows": { "total": 2, "active": 2 }
   },
+  "deprecatedControls": {
+    "total": 1,
+    "unmanaged": 1,
+    "items": [
+      {
+        "where": "main form",
+        "table": "new_order",
+        "name": "Order",
+        "managed": false,
+        "controls": [
+          {
+            "control": "Star rating",
+            "controlName": "MscrmControls.Rating.StarRatingControl",
+            "deprecatedSince": "2023-01"
+          }
+        ]
+      }
+    ]
+  },
   "findings": [
     {
       "severity": "high",
@@ -103,10 +134,10 @@ Part of the free, open-source tool set — no license key required.
 ```
 
 When every category is empty the tool returns zeroed categories, no findings
-and `"hint": "No legacy automation found — this environment is already modern."`.
+and `"hint": "No legacy automation or deprecated controls found — this environment is already modern."`.
 
 Each category is scanned up to 500 rows; a category at the cap adds a
-`truncationNotes` entry (totals may undercount).
+`truncationNotes` entry (totals may undercount). The control scan also stops at 45 seconds or 20000 forms.
 
 ## Common errors
 
@@ -114,4 +145,5 @@ Each category is scanned up to 500 rows; a category at the cap adds a
 | --------- | -------- |
 | HTTP 403 on the first (classic workflows) query | Error envelope with the Dataverse message, a hint that reading processes requires read privilege on the Process (`workflow`) table, and `docsUrl` pointing to [Replace classic workflows with flows](https://learn.microsoft.com/power-automate/replace-workflows-with-flows). |
 | Any other failure on the first query | Generic error envelope `{ "error": "..." }`. |
+| Forms or table grids cannot be read | `deprecatedControls` is `null` and a `sectionNotes` entry says why. |
 | A later category query fails | The report is still returned; the failed category is zeroed and a `sectionNotes` entry records the failure (e.g. `"dialogs: query failed — ..."`). |
