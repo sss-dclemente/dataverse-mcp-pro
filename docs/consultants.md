@@ -30,8 +30,6 @@ matter, what "done" looks like, and where each tool stops being trustworthy.
 | 5 | `document_table` / `document_flow` | as needed | Only if the SOW calls for an artefact |
 | 6 | `check_step_config` | table or assembly | Only if step 3 showed sync Update steps |
 
-**Do not run `detect_automation_loops` here.** See [the note below](#detect_automation_loops).
-
 ### 1. `ping` — no arguments
 
 Returns `{ "ok": true }` without contacting Dataverse. It confirms the host
@@ -209,7 +207,7 @@ Not a triage path. This is the inventory you bill for.
 
 The [`dataverse-health-check` skill](../skills/dataverse-health-check/SKILL.md)
 runs this playbook, plus the job and trace checks, in Claude and writes the
-report. It never runs `detect_automation_loops`.
+report.
 
 ### 1. `modernization_report`
 
@@ -264,6 +262,9 @@ statement that this pile is UI behaviour and a plug-in is the wrong tool.
 - `analyze_flow_runs` — per-flow success rate, duration percentiles, error
   clusters, failure streaks.
 
+**Gaps:** `runHistoryGaps` lists reasons Dataverse logged for missing run records.
+When it has entries, success rates cover recorded runs only.
+
 **Cap:** `analyze_flow_runs` reads a single page of **500** runs (the Dataverse
 elastic-table page cap) and sets `truncated: true` when it hits it. Narrow
 `hoursBack` or scope by `flowId` for a complete picture, and check the flag
@@ -301,53 +302,17 @@ data. Never put it in a report as "safe to remove".
 
 **Done:** a short list of apps to ask the business about.
 
-### 6. `detect_automation_loops` — only on written request
+### 6. `list_agents`
 
-See below. This is not a step you run because you got to step 6.
+Copilot Studio agents: who can talk to each one, what it reaches, and whose
+connection it uses. A tool that runs as `maker` gives every user of the agent the
+maker's access, so check the maker with `check_user_access`.
 
----
+**Cap:** 500 agents (`maxAgents`, default 200) and 60 seconds. `capabilities: null`
+means not assessed. Channels and sharing are not covered: ask for the admin center
+export.
 
-## `detect_automation_loops`
-
-<a id="detect_automation_loops"></a>
-
-**Do not run this on a demo, on a first pass, or during triage** until you have
-seen it return on this client's org. CI does not talk to Dataverse.
-
-On `sss-prod` an earlier build **timed out after 840 seconds**. The reason is
-not flow volume. The filter (`category eq 5 and type eq 1 and statecode eq 1`)
-matched **one** flow: the org holds 102 cloud flows, 101 of them drafts. That
-build sent one list query selecting `clientdata` and waited with no deadline
-until the host gave up. Lowering `maxFlows` would have changed nothing there.
-
-Checked in the code, and ruled out as the cause of that one-flow hang:
-
-- the client never followed `@odata.nextLink` (it still does not; a leftover
-  next link sets `truncated` and stops);
-- the definition walk was already depth-capped, so one definition cannot
-  recurse without bound;
-- cycle search only looks for cycles of length 2 or 3, so a single flow has
-  no graph to traverse.
-
-What was unbounded was the wait. The tool now lists ids and names only, reads
-each definition by primary key, aborts each Web API call after 20 seconds, and
-stops the scan after 60 seconds. A definition over the size guard is skipped,
-not half-parsed. `timedOut` means the deadline won; `skippedOversized` means
-the size guard did. Either way `suspectedLoops` is partial — do not read an
-empty list next to those flags as "no loops". The detection rules are the same.
-This page cannot promise the new query returns on `sss-prod`; that still takes
-a live call.
-
-`maxFlows` accepts 10–1000 and **defaults to 500**. `truncated: true` means the
-row cap was hit or a further page was left unread. On a flow-heavy org that
-flag still means a partial answer. It was never the fix for the 840s hang.
-
-Run it only when a client has asked for loop detection **in writing**.
-
-**Scope, and say it:** definition-based and **cloud-flow only**. Self-loops and
-2–3 flow cycles. Plug-in ↔ flow ping-pong is **out of scope** — for the
-pro-code side use `analyze_plugin_performance` depth flags and
-`what_runs_on_table`.
+**Done:** a list of agents to close, fix or accept, each with an owner.
 
 ---
 

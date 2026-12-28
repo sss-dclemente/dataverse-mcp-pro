@@ -7,8 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- `detect_automation_loops`. No playbook or skill used it and it was banned from demos and
+  triage. `what_runs_on_table` still shows, per table, the flows that trigger on it and the
+  flows that write to it. Cycles across 2 or 3 flows are no longer detected.
+- `userName` (UPN) from `audit_roles_and_sharing`: tool results reach the model vendor.
+
+### Changed
+
+- Tool results are compact JSON instead of indented.
+
+### Fixed
+
+- `flow_governance_report`, `check_flow_connections` and `audit_roles_and_sharing` no longer
+  report the SYSTEM account as a disabled user. It is always disabled and still runs its work.
+
 ### Added
 
+- `list_agents`: inventory of Copilot Studio agents with sign-in, access, tools and whose
+  connection they use, HTTP calls, knowledge, triggers and exposure flags. The agent
+  readiness skill uses it first and needs the client export only for channels and sharing.
+- `get_org_automation_settings` returns the `url` of the connected org and, with `tables`,
+  the audit setting of those tables and their columns.
+- `analyze_flow_runs` returns `runHistoryGaps`: reasons Dataverse logged for missing runs.
 - Claude Desktop extension: `npm run build:mcpb` packs the server and its
   dependencies into one `.mcpb` file. The org URL and optional app registration
   are entered in a form. CI builds it and boots it.

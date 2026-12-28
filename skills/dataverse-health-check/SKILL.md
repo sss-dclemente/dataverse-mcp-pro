@@ -23,7 +23,7 @@ Ask once, together, only for what is not already known:
 Without solutions or tables, go on and mark those checks `skipped`.
 
 Call `ping`, then `get_org_automation_settings`. Compare the returned
-`organization` with the client. If they do not clearly match, stop and ask: the
+`organization` and `url` with the client. If they do not clearly match, stop and ask: the
 extension points at one org at a time and may still be on the previous client.
 
 ## 2. Collect, in this order
@@ -48,7 +48,8 @@ extension points at one org at a time and may still be on the previous client.
 - A tool that returns `error`: retry once, then mark `error` with its `hint` and go on.
 - 11 and 12 missing from the tool list: the installed extension predates them. Mark
   both `skipped`, say so in the note, and go on.
-- Never run `detect_automation_loops` here. It needs a written client request.
+- `analyze_flow_runs` with entries in `runHistoryGaps`, or `null` there: mark `partial`, name the
+  `eventCode` in the note, and write success rates as "of recorded runs".
 
 ## 3. Turn results into findings
 

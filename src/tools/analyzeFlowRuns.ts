@@ -24,6 +24,11 @@ const PAGE_CAP = 500;
 // well under URL length limits.
 const WORKFLOW_CHUNK_SIZE = 25;
 
+const GAP_EVENT_CAP = 100;
+const GAPS_NOTE =
+  "Dataverse logged that some run history was skipped in this window. Counts and success rates " +
+  "cover recorded runs only. See docsUrl for what each eventCode means.";
+
 const HIGH_FAILURE_MAX_SUCCESS_RATE = 80; // percent, exclusive
 const HIGH_FAILURE_MIN_RUNS = 5;
 const FAILURE_STREAK_MIN = 3;
@@ -312,6 +317,60 @@ async function resolveFlowNames(
   return names;
 }
 
+interface RunHistoryGap {
+  eventCode: string;
+  count: number;
+  firstAt: string | null;
+  lastAt: string | null;
+}
+
+/**
+ * flowevent rows of type FlowRunIngestion say that flowrun rows are missing.
+ * Env-wide on purpose: a flowId filter would hide the environment-level causes.
+ * An event with no completedon is still open, so its age does not rule it out.
+ * An empty list is not proof that the history is complete.
+ */
+async function readRunHistoryGaps(
+  client: Pick<DataverseClient, "get">,
+  cutoff: string,
+): Promise<Record<string, unknown>> {
+  try {
+    const response = await client.get<{
+      value: Array<{ eventcode?: string | null; createdon?: string | null }>;
+    }>("flowevents", {
+      select: ["eventcode", "createdon"],
+      filter:
+        "eventtype eq 'FlowRunIngestion' and " +
+        `(completedon eq null or completedon ge ${cutoff})`,
+      orderby: "createdon desc",
+      top: GAP_EVENT_CAP,
+    });
+    const gaps = new Map<string, RunHistoryGap>();
+    for (const event of response.value) {
+      const eventCode = event.eventcode ?? "unknown";
+      const at = event.createdon ?? null;
+      const gap = gaps.get(eventCode);
+      // Newest first: the first row seen is the latest, the last one the earliest.
+      if (gap === undefined) gaps.set(eventCode, { eventCode, count: 1, firstAt: at, lastAt: at });
+      else {
+        gap.count += 1;
+        gap.firstAt = at;
+      }
+    }
+    return {
+      runHistoryGaps: [...gaps.values()],
+      ...(gaps.size > 0 ? { runHistoryNote: GAPS_NOTE, docsUrl: DOCS_URL } : {}),
+      ...(response.value.length === GAP_EVENT_CAP ? { runHistoryGapsTruncated: true } : {}),
+    };
+  } catch (err) {
+    // The run analysis stands on its own; only its completeness is unknown.
+    return {
+      runHistoryGaps: null,
+      runHistoryNote: `Could not check for skipped run history: ${toErrorEnvelope(err).error}`,
+    };
+  }
+}
+
 export async function analyzeFlowRuns(
   client: Pick<DataverseClient, "get">,
   input: AnalyzeFlowRunsInput,
@@ -341,6 +400,7 @@ export async function analyzeFlowRuns(
         flags: [],
         hint: EMPTY_RESULT_HINT,
         docsUrl: DOCS_URL,
+        ...(await readRunHistoryGaps(client, cutoff)),
       };
     }
 
@@ -361,6 +421,7 @@ export async function analyzeFlowRuns(
       table,
       flags,
       ...(rows.length === PAGE_CAP ? { truncated: true } : {}),
+      ...(await readRunHistoryGaps(client, cutoff)),
     };
   } catch (err) {
     if (err instanceof DataverseHttpError && err.status === 404) {
@@ -392,6 +453,7 @@ export const analyzeFlowRunsTool = defineTool({
     "a time window into a per-flow reliability/performance table (success rate, " +
     "p50/p95/avg/max duration, last run, top error groups) and flags problems: " +
     "high failure rates, consecutive-failure streaks, and slow p95 runtimes. " +
+    "runHistoryGaps lists the reasons Dataverse logged for missing runs. " +
     "Optionally scoped to one flow.",
   inputSchema,
   handler: async (input) => {

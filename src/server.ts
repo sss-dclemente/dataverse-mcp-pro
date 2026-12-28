@@ -23,7 +23,7 @@ export function buildServer(): McpServer {
             // Handlers return error envelopes instead of throwing; flag them so
             // the host does not read a failure as a successful result.
             isError: isErrorEnvelope(result),
-            content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
+            content: [{ type: "text" as const, text: JSON.stringify(result) }],
           };
         } catch (err) {
           return {

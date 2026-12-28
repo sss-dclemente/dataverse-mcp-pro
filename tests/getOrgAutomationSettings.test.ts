@@ -13,6 +13,8 @@ import {
 const TRACING_DOCS_URL =
   "https://learn.microsoft.com/power-apps/developer/data-platform/logging-tracing";
 
+const ORG_URL = "https://contoso.crm4.dynamics.com";
+
 function loadFixture(name: string): unknown {
   return JSON.parse(
     readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"),
@@ -27,6 +29,7 @@ const emptyFixture = loadFixture("orgSettings.empty.json");
 
 interface ResultShape {
   organization?: string | null;
+  url?: string;
   pluginTraceLog?: { setting: string; hint: string; docsUrl?: string };
   auditing?: {
     enabled?: boolean;
@@ -45,20 +48,20 @@ function fakeClient(result: unknown) {
   const get = vi.fn(
     async (_path: string, _options?: QueryOptions): Promise<unknown> => result,
   );
-  return { get, client: { get } as unknown as Pick<DataverseClient, "get"> };
+  return { get, client: { get, url: ORG_URL } as unknown as Pick<DataverseClient, "get" | "url"> };
 }
 
 function throwingClient(err: unknown) {
   const get = vi.fn(async (_path: string, _options?: QueryOptions): Promise<unknown> => {
     throw err;
   });
-  return { get, client: { get } as unknown as Pick<DataverseClient, "get"> };
+  return { get, client: { get, url: ORG_URL } as unknown as Pick<DataverseClient, "get" | "url"> };
 }
 
 describe("input schema", () => {
-  it("accepts an empty object and defines no parameters", () => {
+  it("accepts an empty object and defines only tables", () => {
     expect(getOrgAutomationSettings.inputSchema.safeParse({}).success).toBe(true);
-    expect(Object.keys(getOrgAutomationSettings.inputSchema.shape)).toEqual([]);
+    expect(Object.keys(getOrgAutomationSettings.inputSchema.shape)).toEqual(["tables"]);
   });
 
   it("is exposed as the tool get_org_automation_settings", () => {
@@ -170,6 +173,7 @@ describe("missing optional columns (older orgs)", () => {
 
     expect(result.error).toBeUndefined();
     expect(result.organization).toBe("Contoso Legacy");
+    expect(result.url).toBe(ORG_URL);
     // plugintracelogsetting absent from the row: whole section omitted.
     expect(result).not.toHaveProperty("pluginTraceLog");
     expect(result.auditing).toEqual({ enabled: true });
@@ -207,5 +211,71 @@ describe("failure modes", () => {
     const { client } = throwingClient(new Error("socket hang up"));
     const result = (await queryOrgAutomationSettings(client)) as ResultShape;
     expect(result).toEqual({ error: "socket hang up" });
+  });
+});
+
+describe("table auditing", () => {
+  const flag = (Value: boolean) => ({ Value });
+  const column = (LogicalName: string, on: boolean, extra: object = {}) => ({
+    LogicalName,
+    AttributeOf: null,
+    IsValidForUpdate: true,
+    IsAuditEnabled: flag(on),
+    ...extra,
+  });
+  const definitions = {
+    value: [
+      {
+        LogicalName: "account",
+        IsAuditEnabled: flag(true),
+        Attributes: [
+          column("name", true),
+          column("creditlimit", false),
+          column("createdon", false, { IsValidForUpdate: false }),
+          column("industrycodename", false, { AttributeOf: "industrycode" }),
+        ],
+      },
+      { LogicalName: "contact", IsAuditEnabled: flag(false), Attributes: [] },
+    ],
+  };
+  const run = async (answer: () => unknown, org: unknown = allOnFixture) => {
+    const get = vi.fn(async (path: string, _options?: QueryOptions): Promise<unknown> =>
+      path === "EntityDefinitions" ? answer() : org,
+    );
+    const client = { get, url: ORG_URL } as unknown as Pick<DataverseClient, "get" | "url">;
+    const result = (await queryOrgAutomationSettings(client, {
+      tables: ["account", "contact", "new_missing"],
+    })) as { auditing: Record<string, unknown> };
+    return { get, auditing: result.auditing };
+  };
+
+  it("returns table flags, updatable columns left out, and unknown tables", async () => {
+    const { get, auditing } = await run(() => definitions);
+    expect(auditing).toMatchObject({
+      enabled: true,
+      tables: [
+        { table: "account", enabled: true, columnsNotAudited: ["creditlimit"], columnsNotAuditedCount: 1 },
+        { table: "contact", enabled: false, columnsNotAudited: [], columnsNotAuditedCount: 0 },
+      ],
+      tablesNotFound: ["new_missing"],
+    });
+    expect(get.mock.calls[1]?.[1]?.filter).toContain("LogicalName eq 'account' or");
+  });
+
+  it("returns tables null, not empty, when metadata cannot be read", async () => {
+    const { auditing } = await run(() => {
+      throw new DataverseHttpError(403, "denied");
+    });
+    expect(auditing["tables"]).toBeNull();
+    expect(auditing["tablesNote"]).toContain("could not be read");
+    expect(auditing["enabled"]).toBe(true);
+  });
+
+  it("bounds the table list and rejects names that could break the filter", () => {
+    const { inputSchema } = getOrgAutomationSettings;
+    expect(inputSchema.safeParse({}).success).toBe(true);
+    expect(inputSchema.safeParse({ tables: [] }).success).toBe(false);
+    expect(inputSchema.safeParse({ tables: Array(21).fill("account") }).success).toBe(false);
+    expect(inputSchema.safeParse({ tables: ["account' or 1 eq 1"] }).success).toBe(false);
   });
 });

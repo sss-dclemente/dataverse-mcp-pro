@@ -10,9 +10,9 @@ const skills = {
   "dataverse-ai-agent-readiness-audit": read("dataverse-ai-agent-readiness-audit"),
 };
 
-test.each(Object.entries(skills))("every call in %s matches a registered tool", (_, skill) => {
+test.each(Object.entries(skills))("every call in %s matches a registered tool", (skillName, skill) => {
   const calls = [...skill.matchAll(/^\| \d+ \| `(\w+)` \| `(\{.*?\})` \|/gm)];
-  expect(calls).toHaveLength(6);
+  expect(calls).toHaveLength(skillName === "dataverse-ai-agent-readiness-audit" ? 7 : 6);
   for (const [, name, args] of calls) {
     const tool = tools.find((t) => t.name === name);
     expect(tool, name).toBeDefined();

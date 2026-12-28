@@ -10,7 +10,6 @@ import { explainFlowFailureTool } from "./explainFlowFailure.js";
 import { checkFlowConnectionsTool } from "./checkFlowConnections.js";
 import { flowGovernanceReportTool } from "./flowGovernanceReport.js";
 import { whatRunsOnTableTool } from "./whatRunsOnTable.js";
-import { detectAutomationLoopsTool } from "./detectAutomationLoops.js";
 import { documentTableTool } from "./documentTable.js";
 import { getOrgAutomationSettings } from "./getOrgAutomationSettings.js";
 import { findStuckJobs } from "./findStuckJobs.js";
@@ -23,6 +22,7 @@ import { analyzeBusinessRulesTool } from "./analyzeBusinessRules.js";
 import { checkUserAccessTool } from "./checkUserAccess.js";
 import { auditRolesAndSharingTool } from "./auditRolesAndSharing.js";
 import { findUnusedD365AppsTool } from "./findUnusedD365Apps.js";
+import { listAgentsTool } from "./listAgents.js";
 
 /** All tools exposed by the server. Add new tool modules here. */
 export const tools: AnyToolDefinition[] = [
@@ -40,7 +40,6 @@ export const tools: AnyToolDefinition[] = [
   checkFlowConnectionsTool,
   flowGovernanceReportTool,
   whatRunsOnTableTool,
-  detectAutomationLoopsTool,
   documentTableTool,
   getOrgAutomationSettings,
   findStuckJobs,
@@ -50,4 +49,5 @@ export const tools: AnyToolDefinition[] = [
   checkUserAccessTool,
   auditRolesAndSharingTool,
   findUnusedD365AppsTool,
+  listAgentsTool,
 ];

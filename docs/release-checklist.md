@@ -49,7 +49,6 @@ Humano, no commit que vai ser etiquetado. O smoke test está em
       `npx -y @simplesmoothsafe/dataverse-ops-mcp`. O `npx` corre a última
       versão publicada, que ainda é a 0.3.2 até a etiqueta existir.
 - [ ] `ping`, `get_plugin_traces`, `get_flow_runs`, `what_runs_on_table`.
-- [ ] Não uses `detect_automation_loops` como passo de smoke.
 - [ ] `npm run verify:package` outra vez, no mesmo commit.
 
 ## Publicar

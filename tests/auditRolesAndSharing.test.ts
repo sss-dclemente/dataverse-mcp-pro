@@ -47,6 +47,11 @@ describe("sweep", () => {
     expect(admins.items[3].isDisabled).toBe(true);
   });
 
+  it("never returns user names (UPNs), even if the org sends them", async () => {
+    expect(JSON.stringify(routes)).toContain("domainname");
+    expect(JSON.stringify(await run())).not.toMatch(/userName|domainname|@contoso/);
+  });
+
   it("flags global Delete, and global Read only together with export", async () => {
     const { broadRoles, notes } = await run();
     // Reader (Read without global export) and System Administrator are not listed.
@@ -55,6 +60,24 @@ describe("sweep", () => {
       expect.objectContaining({ name: "Purger", globalDelete: ["account"], enabledUsers: 1, disabledUsers: 1 }),
     ]);
     expect(notes.filter((n: string) => n.includes("does not exist"))).toHaveLength(3);
+  });
+
+  it("leaves the SYSTEM account out of role holders", async () => {
+    const renamed = JSON.parse(JSON.stringify(routes).replaceAll('"Old"', '"SYSTEM"')) as Route[];
+    const { systemAdministrators: admins, broadRoles, directShares } = await run(renamed);
+    expect(admins).toMatchObject({ count: 3, enabledCount: 3 });
+    expect(broadRoles.items[1]).toMatchObject({ name: "Purger", disabledUsers: 0 });
+    expect(directShares.topPrincipals[1]).not.toHaveProperty("isDisabled");
+  });
+
+  it("leaves the SYSTEM account out of disabled users", async () => {
+    const { disabledUsersWithAccess: disabled } = await run([
+      {
+        match: "systemusers?$select=systemuserid,fullname&$filter=isdisabled eq true",
+        body: { value: [{ systemuserid: "s", fullname: "SYSTEM", systemuserroles_association: [{ name: "System Administrator" }] }] },
+      },
+    ]);
+    expect(disabled).toMatchObject({ disabledUsersRead: 1, count: 0 });
   });
 
   it("reports disabled users with roles or non-default teams only", async () => {

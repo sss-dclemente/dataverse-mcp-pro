@@ -3,7 +3,6 @@ import {
   configFromEnv,
   createDataverseClient,
   DataverseHttpError,
-  DataversePayloadTooLargeError,
   DataverseTimeoutError,
   type DataverseConfig,
 } from "../src/dataverse/client.js";
@@ -251,16 +250,5 @@ describe("get", () => {
     );
     expect(Date.now() - started).toBeLessThan(2_000);
     expect(fetchMock.mock.calls.length).toBeLessThan(4);
-  });
-
-  it("rejects a success body larger than maxBytes", async () => {
-    const fetchMock = vi.fn(async () =>
-      jsonResponse({ clientdata: "x".repeat(100) }),
-    );
-    const client = createDataverseClient(CONFIG, asFetch(fetchMock), tokenProvider);
-
-    await expect(
-      client.get("workflows(aaaaaaaa-0000-0000-0000-000000000001)", { maxBytes: 32 }),
-    ).rejects.toBeInstanceOf(DataversePayloadTooLargeError);
   });
 });

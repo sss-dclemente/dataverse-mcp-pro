@@ -24,6 +24,9 @@ and teams at 5000 rows per query; lists at 100 entries (`listTruncated`), the to
 **partial and its counts are lower bounds**. Shares are read unsorted, so a
 truncated share summary is whatever rows came first, not the largest ones.
 
+Users come back as id and display name. User names (UPNs) are not read, because
+tool results reach the model vendor.
+
 Read-only: every request is a `GET`.
 
 ## Inputs
@@ -54,7 +57,6 @@ Lists trimmed to one entry each:
       {
         "id": "000000a1-0000-0000-0000-000000000000",
         "name": "Ana",
-        "userName": "ana@contoso.com",
         "isDisabled": false,
         "via": ["direct", "team Admins"]
       }
@@ -83,7 +85,6 @@ Lists trimmed to one entry each:
       {
         "id": "000000a3-0000-0000-0000-000000000000",
         "name": "Old",
-        "userName": "old@contoso.com",
         "roles": ["System Administrator", "Purger"],
         "teams": []
       }

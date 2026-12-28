@@ -7,6 +7,7 @@ import {
   getRows,
   getRowsByIds,
   guidKey,
+  isDisabledUser,
   str,
   type Row,
 } from "../dataverse/paging.js";
@@ -54,7 +55,6 @@ export type AuditRolesAndSharingInput = z.infer<typeof inputSchema>;
 interface Holder {
   id: string;
   name: string;
-  userName: string | null;
   isDisabled: boolean;
   isApplicationUser: boolean;
   via: Set<string>;
@@ -68,7 +68,10 @@ interface BroadRole {
   canExport: boolean;
 }
 
-const USER_COLUMNS = ["systemuserid", "fullname", "domainname", "isdisabled", "applicationid"];
+/** Dataverse's own account: always disabled, holds roles by design, is not a person to review. */
+const isSystem = (user: Row): boolean => str(user["fullname"]) === "SYSTEM";
+
+const USER_COLUMNS = ["systemuserid", "fullname", "isdisabled", "applicationid"];
 const USER_SELECT = `$select=${USER_COLUMNS.join(",")}`;
 
 function capped<T>(items: T[]): { count: number; items: T[]; listTruncated?: true } {
@@ -96,13 +99,13 @@ async function findHolders(
   const holders = new Map<string, Holder>();
   let truncated = false;
   const add = (user: Row, via: string): void => {
+    if (isSystem(user)) return;
     const id = guidKey(user["systemuserid"]);
     let holder = holders.get(id);
     if (holder === undefined) {
       holder = {
         id,
         name: str(user["fullname"]) ?? id,
-        userName: str(user["domainname"]),
         isDisabled: user["isdisabled"] === true,
         isApplicationUser: str(user["applicationid"]) !== null,
         via: new Set(),
@@ -162,7 +165,6 @@ async function auditSystemAdministrators(client: Pick<DataverseClient, "get">, d
       holders.map((h) => ({
         id: h.id,
         name: h.name,
-        userName: h.userName,
         isDisabled: h.isDisabled,
         ...(h.isApplicationUser ? { isApplicationUser: true } : {}),
         via: [...h.via],
@@ -308,7 +310,7 @@ async function auditDisabledUsers(client: Pick<DataverseClient, "get">, deadline
     client,
     "systemusers",
     {
-      select: ["systemuserid", "fullname", "domainname"],
+      select: ["systemuserid", "fullname"],
       filter: "isdisabled eq true",
       expand:
         "systemuserroles_association($select=name)," +
@@ -318,10 +320,10 @@ async function auditDisabledUsers(client: Pick<DataverseClient, "get">, deadline
     deadline,
   );
   const found = users.rows
+    .filter((u) => !isSystem(u))
     .map((u) => ({
       id: guidKey(u["systemuserid"]),
       name: str(u["fullname"]) ?? guidKey(u["systemuserid"]),
-      userName: str(u["domainname"]),
       roles: expanded(u, "systemuserroles_association").map((r) => str(r["name"]) ?? "(unnamed)"),
       // Every user is in their BU's default team and cannot be removed from it.
       teams: expanded(u, "teammembership_association")
@@ -393,7 +395,7 @@ async function auditShares(
     names.set(guidKey(u["systemuserid"]), {
       type: "user",
       name: str(u["fullname"]) ?? "(unnamed)",
-      ...(u["isdisabled"] === true ? { isDisabled: true as const } : {}),
+      ...(isDisabledUser(u) ? { isDisabled: true as const } : {}),
     });
   }
   const teams = await getRowsByIds(

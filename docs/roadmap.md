@@ -14,15 +14,14 @@ nessa leitura fica dito em concreto.
   neste ramo e não está publicada.
 - 21 ferramentas. `analyze_business_rules` e os playbooks de consultor entram
   na 0.4.0.
-- Por publicar, a seguir à 0.4.0: `check_user_access`, `audit_roles_and_sharing` e
-  `find_unused_d365_apps` (24 ferramentas). Corridas numa org
+- Por publicar, a seguir à 0.4.0: `check_user_access`, `audit_roles_and_sharing`,
+  `find_unused_d365_apps` e `list_agents` (24 ferramentas, já sem `detect_automation_loops`).
+  `list_agents` ainda não correu numa org real; as outras três foram corridas numa org
   real, com `check_user_access` igual ao Check Access da app em dois utilizadores
   de acesso parcial. Por testar: acesso parcial por equipa ou por partilha.
 - Playbooks de consultor (Go-live / Incident / Assessment) em `docs/consultants.md`.
-- `detect_automation_loops` excedeu o tempo (840 s) numa org com um único cloud
-  flow activado. A 0.4.0 inclui a correção: prazo por pedido, orçamento do
-  varrimento, limite de tamanho, sem seguir `@odata.nextLink`. A causa no
-  servidor Dataverse continua por reproduzir: o CI só usa fixtures.
+- `detect_automation_loops` foi removida depois da 0.4.0: nenhum playbook nem skill
+  a usava, e a causa do hang de 840 s nunca foi reproduzida.
 - Documentação e landing em **dvops-docs** (Astro + Starlight). Último commit
   em 2026-07-11 (`Add draft launch posts`). Ver [o que o site ainda diz sobre
   preços](#dvops-docs-e-a-secção-de-preços).
@@ -59,10 +58,7 @@ O site está atrás do servidor: 20 páginas de ferramentas, sem
 
 - **E1 — Release 0.4.0.** `analyze_business_rules`, playbooks, descrições por
   trabalho. Lista em `docs/release-checklist.md`. Sem publicar a partir do PR.
-- **E2 — `detect_automation_loops`.** Na 0.4.0: prazo, limite de tamanho e a
-  forma da query (lista sem `clientdata`, definição por id). Sem algoritmo novo.
-  O varrimento deixa de esperar até o host desistir; falta vê-lo a voltar numa
-  org real.
+- **E2 — `detect_automation_loops`.** Fechado: ferramenta removida.
 - **E3 — dvops-docs.** Tirar do README a secção de preços e os placeholders
   Paddle, que já não existem na landing. Sincronizar as 21 ferramentas e o
   changelog. Trabalho noutro repositório.

@@ -11,6 +11,25 @@ first); when the cap is hit the result is marked `truncated`. The 500-row limit
 is the Dataverse per-page cap for elastic tables such as `flowrun` — standard
 tables allow 5000.
 
+`runHistoryGaps` comes from the `flowevents` table, where Dataverse logs that it
+skipped run records (`FlowRunIngestion` events): storage limit reached, too many
+runs, or a flow owner without read access to `flowrun`. It covers the whole
+environment, also when `flowId` is set, and lists events still open or finished
+inside the window. When it has entries, treat counts and success rates as partial.
+**An empty list is not proof that the history is complete**: Dataverse does not log
+every loss. It is `null`, with the reason in `runHistoryNote`, when the table
+cannot be read. `runHistoryGapsTruncated` means more than 100 events. The reasons
+are listed in [Microsoft's page](https://learn.microsoft.com/power-automate/dataverse/cloud-flow-run-metadata).
+
+```json
+{
+  "runHistoryGaps": [
+    { "eventCode": "IngestionRateDataLoss", "count": 3, "firstAt": "2026-07-08T09:00:00Z", "lastAt": "2026-07-10T09:00:00Z" }
+  ],
+  "runHistoryNote": "Dataverse logged that some run history was skipped in this window. ..."
+}
+```
+
 Part of the free, open-source tool set — no license key required.
 
 ## Inputs

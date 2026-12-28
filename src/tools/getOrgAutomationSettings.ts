@@ -34,7 +34,16 @@ const FLOW_RUNS_OFF_HINT =
   "Cloud-flow run history is off (flowruntimetoliveinseconds is 0): get_flow_runs, " +
   "explain_flow_failure and analyze_flow_runs will find no new runs. Set a retention above 0 to enable it.";
 
-const inputSchema = z.object({});
+const MAX_COLUMNS = 50;
+
+const inputSchema = z.object({
+  tables: z
+    .array(z.string().regex(/^[a-z][a-z0-9_]*$/, "Use logical names, e.g. 'account'"))
+    .min(1)
+    .max(20)
+    .optional()
+    .describe("Logical names of up to 20 tables. Adds the audit setting of each table and its columns."),
+});
 
 const SELECT_FIELDS = [
   "organizationid",
@@ -84,8 +93,58 @@ function traceSettingHint(setting: string): string {
   }
 }
 
-export async function queryOrgAutomationSettings(
+interface RawAuditFlag {
+  Value?: boolean;
+}
+interface RawTable {
+  LogicalName?: string;
+  IsAuditEnabled?: RawAuditFlag;
+  Attributes?: Array<{
+    LogicalName?: string;
+    AttributeOf?: string | null;
+    IsValidForUpdate?: boolean;
+    IsAuditEnabled?: RawAuditFlag;
+  }>;
+}
+
+/** A change is recorded only when auditing is on for the org, the table and the column. */
+async function readTableAuditing(
   client: Pick<DataverseClient, "get">,
+  tables: string[],
+): Promise<Record<string, unknown>> {
+  try {
+    const response = await client.get<{ value?: RawTable[] }>("EntityDefinitions", {
+      select: ["LogicalName", "IsAuditEnabled"],
+      filter: tables.map((t) => `LogicalName eq '${t}'`).join(" or "),
+      expand: "Attributes($select=LogicalName,AttributeOf,IsValidForUpdate,IsAuditEnabled)",
+    });
+    const found = response.value ?? [];
+    const names = new Set(found.map((t) => t.LogicalName));
+    const missing = tables.filter((t) => !names.has(t));
+    return {
+      tables: found.map((t) => {
+        // Shadow columns (AttributeOf) and read-only columns are never audited; listing them is noise.
+        const off = (t.Attributes ?? [])
+          .filter((a) => a.IsValidForUpdate === true && !a.AttributeOf && a.IsAuditEnabled?.Value === false)
+          .map((a) => a.LogicalName ?? "")
+          .sort();
+        return {
+          table: t.LogicalName,
+          enabled: t.IsAuditEnabled?.Value ?? null,
+          columnsNotAudited: off.slice(0, MAX_COLUMNS),
+          columnsNotAuditedCount: off.length,
+        };
+      }),
+      ...(missing.length > 0 ? { tablesNotFound: missing } : {}),
+    };
+  } catch (err) {
+    return { tables: null, tablesNote: `Table settings could not be read: ${toErrorEnvelope(err).error}` };
+  }
+}
+
+export async function queryOrgAutomationSettings(
+  client: Pick<DataverseClient, "get" | "url">,
+  input: z.infer<typeof inputSchema> = {},
 ): Promise<unknown> {
   try {
     // There is exactly one organization row per environment.
@@ -105,7 +164,10 @@ export async function queryOrgAutomationSettings(
     }
 
     const hints: string[] = [];
-    const result: Record<string, unknown> = { organization: org.name ?? null };
+    const result: Record<string, unknown> = {
+      organization: org.name ?? null,
+      url: client.url,
+    };
 
     // Older orgs may omit columns entirely — spread conditionally, never crash.
     if (org.plugintracelogsetting != null) {
@@ -119,6 +181,8 @@ export async function queryOrgAutomationSettings(
       hints.push(hint);
     }
 
+    const tableAuditing =
+      input.tables === undefined ? {} : await readTableAuditing(client, input.tables);
     if (org.isauditenabled != null) {
       const auditing: Record<string, unknown> = {
         enabled: org.isauditenabled,
@@ -131,12 +195,15 @@ export async function queryOrgAutomationSettings(
         ...(org.isuseraccessauditenabled != null
           ? { userAccessAuditEnabled: org.isuseraccessauditenabled }
           : {}),
+        ...tableAuditing,
       };
       if (org.isauditenabled === false) {
         auditing["hint"] = AUDIT_DISABLED_HINT;
         hints.push(AUDIT_DISABLED_HINT);
       }
       result["auditing"] = auditing;
+    } else if (input.tables !== undefined) {
+      result["auditing"] = tableAuditing;
     }
 
     if (org.flowruntimetoliveinseconds != null) {
@@ -169,13 +236,13 @@ export async function queryOrgAutomationSettings(
 export const getOrgAutomationSettings = defineTool({
   name: "get_org_automation_settings",
   description:
-    "Go-live step 2: check the switches before chasing ghosts. Reads the org-level switches the other diagnostics tools depend on: plug-in trace log " +
+    "Go-live step 2: check the switches before chasing ghosts. Returns the org name and URL this server is connected to, and reads the org-level switches the other diagnostics tools depend on: plug-in trace log " +
     "setting (off/exception/all), auditing configuration (enabled, retention, read/user-access " +
-    "audit) and cloud-flow run history retention. Use this first to verify the switches before you chase ghosts.",
+    "audit) and cloud-flow run history retention. Pass `tables` for the audit setting of specific tables and their columns. Use this first to verify the switches before you chase ghosts.",
   inputSchema,
-  handler: async () => {
+  handler: async (input) => {
     try {
-      return await queryOrgAutomationSettings(getDefaultClient());
+      return await queryOrgAutomationSettings(getDefaultClient(), input);
     } catch (err) {
       return toErrorEnvelope(err);
     }
