@@ -9,10 +9,10 @@ Answers "what changed since it last worked?".
   first, with who changed them. In production these are usually hand edits.
 - `changesDuringSolutionOperations`: how many component changes fell inside an import or
   uninstall. They are attributed by time, so a hand edit made while an import was
-  running is counted here.
+  running is counted here. One without an end time claims nothing: a note says so.
 
 Covered: classic workflows, dialogs, business rules, custom actions, business process
-flows, cloud flows, plug-in steps and assemblies, web resources, views, security roles,
+flows, cloud, desktop and AI flows, plug-in steps and assemblies, web resources, views, security roles,
 model-driven apps, environment variables and their values, connection references, tables
 and columns.
 
@@ -82,7 +82,7 @@ Read-only: every request is a `GET`. The scan stops at 60 seconds.
 
 | Situation | Response |
 | --------- | -------- |
-| Nothing changed | Empty lists with a hint. Not an error. |
+| Nothing changed | Empty lists with a hint. Not an error. No hint when part of the scan failed: read the notes. |
 | Solution history cannot be read | `solutionOperations` is `null`, with a note. Changes made by an import are then listed as direct. |
 | One component type cannot be read | A note names it. The others are returned. |
 | Nothing can be read | Error envelope with the first failure. |

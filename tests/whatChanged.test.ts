@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { DataverseTimeoutError } from "../src/dataverse/client.js";
 import { whatChanged, whatChangedTool } from "../src/tools/whatChanged.js";
 import { fakeOrg, loadRoutes, type Route } from "./fakeOrg.js";
 
@@ -61,6 +62,7 @@ it("avoids the filters and columns a live org rejects or answers wrongly", async
   expect(urls.find((u) => u.includes("msdyn_solutionhistories"))).not.toContain("$filter");
   // Metadata queries answer ge with HTTP 501.
   expect(urls.find((u) => u.includes("EntityDefinitions"))).toContain("ModifiedOn gt 2026-12-26T12:00:00.000Z");
+  expect(urls.find((u) => u.includes("savedqueries"))).toMatch(/orderby=modifiedon(%20|\+| )desc/);
   // appmodule has no modifiedby navigation property.
   expect(urls.join()).not.toContain("modifiedby(");
 });
@@ -72,6 +74,30 @@ it("returns null operations, not an empty list, when history cannot be read", as
   expect(result.solutionOperations).toBeNull();
   expect(result.directChanges.total).toBe(4);
   expect(result.notes.join()).toContain("Solution history could not be read");
+});
+
+it("keeps an import that began before the window, and does not let an unfinished one claim changes", async () => {
+  const op = { msdyn_operation: 0, msdyn_result: true, msdyn_name: "Long" };
+  const history = (rows: object[]): Route => ({ match: "msdyn_solutionhistories", body: { value: rows } });
+  const straddling = await run([
+    history([{ ...op, msdyn_starttime: "2026-12-26T11:00:00Z", msdyn_endtime: "2026-12-27T08:30:00Z" }]),
+  ]);
+  expect(straddling.solutionOperations.total).toBe(1);
+  expect(straddling.changesDuringSolutionOperations).toBe(1); // the column at 08:00
+  const open = await run([history([{ ...op, msdyn_starttime: "2026-12-27T07:00:00Z" }])]);
+  expect(open.solutionOperations.items[0].result).toBe("not finished");
+  expect(open.changesDuringSolutionOperations).toBe(0);
+  expect(open.notes.join()).toContain("1 imports or uninstalls have no end time");
+});
+
+it("reports a timeout as a partial scan, not as a quiet window", async () => {
+  const get = async (set: string) => {
+    if (set !== "msdyn_solutionhistories") throw new DataverseTimeoutError(1);
+    return { value: [] };
+  };
+  const result = (await whatChanged({ get } as never, { hoursBack: 1, top: 100 }, NOW)) as Record<string, unknown>;
+  expect(JSON.stringify(result["notes"])).toContain("view: not read, the scan ran out of time");
+  expect(result["hint"]).toBeUndefined();
 });
 
 it("gives a hint when nothing changed and an error when nothing is readable", async () => {

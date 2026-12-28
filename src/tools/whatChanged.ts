@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "./types.js";
 import { errorEnvelope, toErrorEnvelope } from "../errors.js";
-import { getDefaultClient, type DataverseClient } from "../dataverse/client.js";
+import { DataverseTimeoutError, getDefaultClient, type DataverseClient } from "../dataverse/client.js";
 import { expanded, getRows, getRowsByIds, guidKey, str, type Row } from "../dataverse/paging.js";
 
 const DOCS_URL = "https://learn.microsoft.com/power-apps/maker/data-platform/solution-history";
@@ -35,6 +35,8 @@ const PROCESS_TYPES: Record<number, string> = {
   3: "custom action",
   4: "business process flow",
   5: "cloud flow",
+  6: "desktop flow",
+  7: "AI flow",
 };
 
 /** Tables with modifiedon and _modifiedby_value, and the column that names the row. */
@@ -93,7 +95,11 @@ export async function whatChanged(
       return rows;
     } catch (err) {
       failures++;
-      notes.push(`${label} could not be read: ${toErrorEnvelope(err).error}`);
+      notes.push(
+        err instanceof DataverseTimeoutError
+          ? `${label}: not read, the scan ran out of time.`
+          : `${label} could not be read: ${toErrorEnvelope(err).error}`,
+      );
       return [];
     }
   };
@@ -146,7 +152,8 @@ export async function whatChanged(
         endMs: end === null ? Number.NaN : Date.parse(end),
       };
     })
-    .filter((o) => o.startMs >= sinceMs)
+    // One that began earlier and ended inside the window also changed things in it.
+    .filter((o) => o.startMs >= sinceMs || o.endMs >= sinceMs)
     .sort((a, b) => b.startMs - a.startMs);
 
   // --- components, by their last change ---
@@ -172,6 +179,7 @@ export async function whatChanged(
         {
           select: [s.id, s.name, "createdon", "modifiedon", "_modifiedby_value", ...(s.type === "process" ? ["category"] : [])],
           filter: `modifiedon ge ${since}${s.filter === undefined ? "" : ` and ${s.filter}`}`,
+          orderby: "modifiedon desc", // so a partial read keeps the newest
         },
         MAX_ROWS,
         deadline,
@@ -221,6 +229,11 @@ export async function whatChanged(
 
   // An import touches every component in the solution. Those changes are the import.
   const solutionWindows = operations.filter((o) => o.operation !== "publish all" && !Number.isNaN(o.endMs));
+  const unfinished = operations.filter((o) => o.operation !== "publish all" && Number.isNaN(o.endMs)).length;
+  if (unfinished > 0) {
+    // It may have died long ago, so it cannot claim every later change.
+    notes.push(`${unfinished} imports or uninstalls have no end time: what they changed is listed under directChanges.`);
+  }
   const direct = changes.filter((c) => {
     const at = Date.parse(c.when);
     // modifiedon has no milliseconds: allow one second on each side.
@@ -262,8 +275,8 @@ export async function whatChanged(
         "Forms, canvas apps and role assignments are not covered.",
       ...notes,
     ],
-    ...(operations.length === 0 && direct.length === 0
-      ? { hint: `Nothing changed in the last ${input.hoursBack} hours in what could be read. Try a larger hoursBack.` }
+    ...(operations.length === 0 && direct.length === 0 && notes.length === 0
+      ? { hint: `Nothing changed in the last ${input.hoursBack} hours. Try a larger hoursBack.` }
       : {}),
   };
 }
