@@ -15,6 +15,9 @@ owner table, and governance findings:
   `ownerConcentrationThreshold` flows — bus-factor risk; prefer service
   accounts and co-owners.
 
+Platform flows owned by the SYSTEM account are counted but raise no draft or concentration
+finding.
+
 Flow state comes from `statecode` 0/1/2 → `draft`/`activated`/`suspended`;
 suspended findings also show the raw `statuscode` (3 = company DLP violation).
 Owners that are not

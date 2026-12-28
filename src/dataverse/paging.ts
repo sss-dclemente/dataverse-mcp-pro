@@ -105,10 +105,13 @@ export function expanded(row: Row | undefined, property: string): Row[] {
   return Array.isArray(value) ? (value as Row[]) : [];
 }
 
+/** fullname of Dataverse's own account. */
+export const SYSTEM_USER = "SYSTEM";
+
 /**
  * Disabled user, except SYSTEM: Dataverse's own account is always disabled and
  * owns what the platform and solution imports create, so it is not a finding.
  */
 export function isDisabledUser(user: { fullname?: unknown; isdisabled?: unknown } | undefined): boolean {
-  return user?.isdisabled === true && user.fullname !== "SYSTEM";
+  return user?.isdisabled === true && user.fullname !== SYSTEM_USER;
 }

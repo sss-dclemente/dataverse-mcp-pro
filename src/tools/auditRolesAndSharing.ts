@@ -9,6 +9,7 @@ import {
   guidKey,
   isDisabledUser,
   str,
+  SYSTEM_USER,
   type Row,
 } from "../dataverse/paging.js";
 import { parseAccessRights, SYSADMIN_TEMPLATE_ID, type Right } from "./checkUserAccess.js";
@@ -69,7 +70,7 @@ interface BroadRole {
 }
 
 /** Dataverse's own account: always disabled, holds roles by design, is not a person to review. */
-const isSystem = (user: Row): boolean => str(user["fullname"]) === "SYSTEM";
+const isSystem = (user: Row): boolean => str(user["fullname"]) === SYSTEM_USER;
 
 const USER_COLUMNS = ["systemuserid", "fullname", "isdisabled", "applicationid"];
 const USER_SELECT = `$select=${USER_COLUMNS.join(",")}`;
