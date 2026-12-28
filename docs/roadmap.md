@@ -16,7 +16,7 @@ nessa leitura fica dito em concreto.
   na 0.4.0.
 - Por publicar, a seguir à 0.4.0: `check_user_access`, `audit_roles_and_sharing`,
   `find_unused_d365_apps`, `list_agents` (sem `detect_automation_loops`) e, também para a
-  0.5.0, `check_solution_alm`, os controlos obsoletos em `modernization_report` e `environment_complexity`.
+  0.5.0, `check_solution_alm`, os controlos obsoletos em `modernization_report`, `environment_complexity` e `what_changed`.
   Todas correram numa org real, com `check_user_access` igual ao Check Access da app em
   dois utilizadores de acesso parcial. Por testar: acesso parcial por equipa ou por partilha.
 - Playbooks de consultor (Go-live / Incident / Assessment) em `docs/consultants.md`.

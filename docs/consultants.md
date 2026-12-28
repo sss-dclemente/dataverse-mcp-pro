@@ -1,6 +1,6 @@
 # Consultant playbooks
 
-Twenty-four tools is too many to hold in your head on a client call. In practice a
+Twenty-seven tools is too many to hold in your head on a client call. In practice a
 consultant lives on four to six of them, and which four depends on the job you
 were hired to do. This page is the routing the MCP host does not give you.
 
@@ -119,6 +119,17 @@ ones it does not care about.
 
 Pick **one lane** by what actually failed. Running all five is not thoroughness,
 it is noise.
+
+### Any lane, first: `what_changed` — `{ "hoursBack": 24 }`
+
+Set `hoursBack` to just before the problem started. Solution operations and direct
+changes come apart, so a hand edit in production stands out from a deployment.
+
+It shows the last change of each component, not deletions or old values, and it does not
+cover forms, canvas apps or role assignments. A change close to the failure is a lead,
+not a cause.
+
+**Done:** one or two suspects to check in the lane below.
 
 ### Lane: solution import failed
 
