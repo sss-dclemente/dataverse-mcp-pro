@@ -1,0 +1,228 @@
+[
+  {
+    "match": "EntityDefinitions?",
+    "body": {
+      "value": [
+        {
+          "LogicalName": "account",
+          "IsCustomEntity": false,
+          "IsIntersect": false,
+          "Attributes": [
+            {
+              "LogicalName": "new_a",
+              "AttributeOf": null,
+              "SourceType": 0
+            },
+            {
+              "LogicalName": "new_b",
+              "AttributeOf": null,
+              "SourceType": 2
+            },
+            {
+              "LogicalName": "new_aname",
+              "AttributeOf": "new_a",
+              "SourceType": 0
+            },
+            {
+              "LogicalName": "msdyn_x",
+              "AttributeOf": null,
+              "SourceType": 0
+            }
+          ]
+        },
+        {
+          "LogicalName": "new_order",
+          "IsCustomEntity": true,
+          "IsIntersect": false,
+          "Attributes": [
+            {
+              "LogicalName": "new_1",
+              "AttributeOf": null,
+              "SourceType": 0
+            },
+            {
+              "LogicalName": "new_2",
+              "AttributeOf": null,
+              "SourceType": 0
+            },
+            {
+              "LogicalName": "new_3",
+              "AttributeOf": null,
+              "SourceType": 1
+            }
+          ]
+        },
+        {
+          "LogicalName": "msdyn_thing",
+          "IsCustomEntity": true,
+          "IsIntersect": false,
+          "Attributes": [
+            {
+              "LogicalName": "msdyn_1",
+              "AttributeOf": null,
+              "SourceType": 0
+            }
+          ]
+        },
+        {
+          "LogicalName": "new_order_account",
+          "IsCustomEntity": true,
+          "IsIntersect": true,
+          "Attributes": []
+        }
+      ]
+    }
+  },
+  {
+    "match": "systemforms?",
+    "body": {
+      "value": [
+        {
+          "objecttypecode": "account"
+        },
+        {
+          "objecttypecode": "account"
+        },
+        {
+          "objecttypecode": "new_order"
+        }
+      ]
+    }
+  },
+  {
+    "match": "sdkmessageprocessingsteps?",
+    "body": {
+      "value": [
+        {
+          "ishidden": {
+            "Value": false
+          },
+          "plugintypeid": {
+            "typename": "Contoso.Plugin"
+          },
+          "sdkmessagefilterid": {
+            "primaryobjecttypecode": "account"
+          }
+        },
+        {
+          "ishidden": {
+            "Value": false
+          },
+          "plugintypeid": {
+            "typename": "Contoso.Plugin"
+          },
+          "sdkmessagefilterid": {
+            "primaryobjecttypecode": "account"
+          }
+        },
+        {
+          "ishidden": {
+            "Value": false
+          },
+          "plugintypeid": {
+            "typename": "Contoso.Plugin"
+          },
+          "sdkmessagefilterid": null
+        },
+        {
+          "ishidden": {
+            "Value": false
+          },
+          "plugintypeid": {
+            "typename": "Microsoft.Crm.X"
+          },
+          "sdkmessagefilterid": {
+            "primaryobjecttypecode": "account"
+          }
+        },
+        {
+          "ishidden": {
+            "Value": true
+          },
+          "plugintypeid": {
+            "typename": "Contoso.Plugin"
+          },
+          "sdkmessagefilterid": {
+            "primaryobjecttypecode": "contact"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "match": "workflows?",
+    "body": {
+      "value": [
+        {
+          "category": 2,
+          "primaryentity": "account"
+        },
+        {
+          "category": 0,
+          "primaryentity": "new_order"
+        },
+        {
+          "category": 5,
+          "primaryentity": "none"
+        },
+        {
+          "category": 5,
+          "primaryentity": "none"
+        },
+        {
+          "category": 4,
+          "primaryentity": "lead"
+        }
+      ]
+    }
+  },
+  {
+    "match": "webresourceset?",
+    "body": {
+      "value": [
+        {
+          "name": "new_/a.js"
+        },
+        {
+          "name": "msdyn_/b.js"
+        }
+      ]
+    }
+  },
+  {
+    "match": "pluginassemblies?",
+    "body": {
+      "value": [
+        {
+          "name": "Contoso.Plugins"
+        },
+        {
+          "name": "Microsoft.Crm.ObjectModel"
+        }
+      ]
+    }
+  },
+  {
+    "match": "canvasapps?",
+    "body": {
+      "value": [
+        {
+          "name": "new_app_1"
+        }
+      ]
+    }
+  },
+  {
+    "match": "appmodules?",
+    "body": {
+      "value": [
+        {
+          "uniquename": "new_Sales"
+        },
+        {
+          "uniquename": "msdyn_Hub"
+        }
+      ]
+    }
+  }
+]

@@ -329,6 +329,18 @@ components are not covered: use `get_solution_layers`.
 
 **Done:** a list of solutions to untangle before the next deployment.
 
+### 8. `environment_complexity`
+
+Size of the environment and the tables that lead each count. Use it to scope and price
+the work. It gives counts, not a score, and says nothing about quality: do not call an
+environment "complex" from it without the numbers.
+
+**Cap:** 60 seconds, 20000 rows per read. Cloud flows are counted for the environment,
+not per table.
+
+**Done:** a sized estimate, and the two or three tables to open first with
+`what_runs_on_table`.
+
 ---
 
 ## Reading empty results
