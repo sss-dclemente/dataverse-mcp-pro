@@ -123,6 +123,7 @@ describe("deprecated controls", () => {
           "MscrmControls.FlipSwitch.FlipSwitchControl",
           "MscrmControls.FlipSwitch.FlipSwitchControl",
           "MscrmControls.FieldControls.ToggleControl",
+          "MscrmControls.FieldControls.FloatingPointNumberInput",
           "Microsoft.PowerApps.PowerAppsOneGrid",
           "new_Contoso.StarRating",
         ),

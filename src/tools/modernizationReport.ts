@@ -33,26 +33,26 @@ const CATEGORY_BPF = 4;
 const CLASSIC_DRAFTS_THRESHOLD = 10;
 const BUSINESS_RULES_THRESHOLD = 25;
 
-// Deprecated model-driven controls, found by a fragment of their technical name.
-// Microsoft publishes display names only, so `controlName` is always returned for checking.
+// Microsoft's deprecation list has display names only. These technical names come from
+// the control manifests of a live org, so `controlName` is always returned for checking.
 // https://learn.microsoft.com/power-platform/important-changes-coming
-const DEPRECATED_CONTROLS: Array<[fragment: string, control: string, since: string]> = [
-  ["Grid.GridControl", "Editable Grid", "2026-03"],
-  ["Grid.PCFGridControl", "Power Apps read-only grid", "2026-03"],
-  ["Grid.ReadOnlyGrid", "Legacy read-only grid", "2022-04"],
-  ["NumberInput", "Number input", "2023-01"],
-  ["StarRating", "Star rating", "2023-01"],
-  ["AutoComplete", "Autocomplete", "2023-01"],
-  ["InputMask", "Input mask", "2023-01"],
-  ["MaskedInput", "Input mask", "2023-01"],
-  ["Multimedia", "Multimedia player", "2023-01"],
-  ["FlipSwitch", "Flip Switch", "2021-04"],
-  ["LinearSlider", "Linear Slider", "2021-04"],
-  ["RadialKnob", "Radial Knob", "2021-04"],
-  ["ArcKnob", "Arc Knob", "2021-04"],
-  ["LinearGauge", "Linear Gauge", "2021-04"],
-  ["WebsitePreview", "Website Preview", "2021-04"],
-  ["MultiSelectPicklistControl", "MultiSelectPicklistControl (V1)", "2021-04"],
+const DEPRECATED_CONTROLS: Array<[name: string, control: string, since: string]> = [
+  ["MscrmControls.Grid.GridControl", "Editable Grid", "2026-03"],
+  // The current grid is Microsoft.PowerApps.PowerAppsOneGrid.
+  ["MscrmControls.Grid.PCFGridControl", "Power Apps read-only grid", "2026-03"],
+  ["MscrmControls.Grid.ReadOnlyGrid", "Legacy read-only grid", "2022-04"],
+  ["MscrmControls.NumberInput.NumberInputControl", "Number input", "2023-01"],
+  ["MscrmControls.Rating.StarRatingControl", "Star rating", "2023-01"],
+  ["MscrmControls.AutoComplete.AutoCompleteControl", "Autocomplete", "2023-01"],
+  ["MscrmControls.InputMask.InputMaskControl", "Input mask", "2023-01"],
+  ["MscrmControls.Multimedia.MultimediaPlayerControl", "Multimedia player", "2023-01"],
+  ["MscrmControls.FlipSwitch.FlipSwitchControl", "Flip Switch", "2021-04"],
+  ["MscrmControls.Slider.LinearSliderControl", "Linear Slider", "2021-04"],
+  ["MscrmControls.Knob.RadialKnobControl", "Radial Knob", "2021-04"],
+  ["MscrmControls.Knob.ArcKnobControl", "Arc Knob", "2021-04"],
+  ["MscrmControls.LinearGauge.LinearGaugeControl", "Linear Gauge", "2021-04"],
+  ["MscrmControls.WebsitePreview.PreviewControl", "Website Preview", "2021-04"],
+  ["MscrmControls.MultiSelectPicklist.MultiSelectPicklistControl", "MultiSelectPicklistControl (V1)", "2021-04"],
 ];
 const CONTROL_NAME = /MscrmControls\.[\w.]+/gi;
 const CONTROL_BUDGET_MS = 45_000;
@@ -161,7 +161,7 @@ interface ControlHit {
 export function findDeprecatedControls(xml: string): ControlHit[] {
   const names = new Map((xml.match(CONTROL_NAME) ?? []).map((n) => [n.toLowerCase(), n]));
   return [...names].flatMap(([key, controlName]) => {
-    const match = DEPRECATED_CONTROLS.find(([fragment]) => key.includes(fragment.toLowerCase()));
+    const match = DEPRECATED_CONTROLS.find(([name]) => key === name.toLowerCase());
     return match === undefined ? [] : [{ control: match[1], controlName, deprecatedSince: match[2] }];
   });
 }
@@ -173,7 +173,7 @@ async function scanControls(
   const deadline = Date.now() + CONTROL_BUDGET_MS;
   // The definitions are large: let Dataverse return only rows that name one of the controls.
   const filter = (column: string): string =>
-    `(${DEPRECATED_CONTROLS.map(([fragment]) => `contains(${column},'${fragment}')`).join(" or ")})`;
+    `(${DEPRECATED_CONTROLS.map(([name]) => `contains(${column},'${name}')`).join(" or ")})`;
   // Few rows: read first, so a slow form search cannot cost them.
   const tables = await getRows(
     client,

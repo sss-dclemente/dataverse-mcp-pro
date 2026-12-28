@@ -20,8 +20,8 @@ that use a control on [Microsoft's deprecation list](https://learn.microsoft.com
 such as the Editable Grid and the Power Apps read-only grid (deprecated March 2026).
 Unmanaged ones come first. Managed ones are changed by their publisher.
 
-- Microsoft publishes display names, not technical names. The match is on a fragment
-  of the technical name, so check `controlName` before quoting it.
+- Microsoft publishes display names, not technical names. The technical names matched here
+  come from the control manifests of a live org, so check `controlName` before quoting it.
 - **Not covered:** a control set on a single view, Calendar control V1, Flip Label,
   canvas apps and custom pages.
 
