@@ -9,14 +9,12 @@ nessa leitura fica dito em concreto.
 
 - Servidor MCP em código aberto (MIT, grátis, sem licença nem telemetria), stdio,
   só leitura (GET) sobre a Web API v9.2.
-- npm `@simplesmoothsafe/dataverse-ops-mcp`. A versão publicada é a **0.3.2**
-  (2026-08-25), com provenance em etiquetas `v*`. A **0.4.0** está preparada
-  neste ramo e não está publicada.
-- 21 ferramentas. `analyze_business_rules` e os playbooks de consultor entram
-  na 0.4.0.
-- Por publicar, a seguir à 0.4.0: `check_user_access`, `audit_roles_and_sharing`,
-  `find_unused_d365_apps`, `list_agents` (sem `detect_automation_loops`) e, também para a
-  0.5.0, `check_solution_alm`, os controlos obsoletos em `modernization_report`, `environment_complexity`, `what_changed` e `impact_of_change`.
+- npm `@simplesmoothsafe/dataverse-ops-mcp`. A versão publicada é a **0.4.0**
+  (2026-12-27), com provenance em etiquetas `v*`. A **0.5.0** está preparada.
+- 28 ferramentas na 0.5.0, 21 na 0.4.0.
+- Novas na 0.5.0: `check_user_access`, `audit_roles_and_sharing`,
+  `find_unused_d365_apps`, `list_agents`,
+  `check_solution_alm`, os controlos obsoletos em `modernization_report`, `environment_complexity`, `what_changed` e `impact_of_change`.
   Todas correram numa org real, com `check_user_access` igual ao Check Access da app em
   dois utilizadores de acesso parcial. Por testar: acesso parcial por equipa ou por partilha.
 - Playbooks de consultor (Go-live / Incident / Assessment) em `docs/consultants.md`.
@@ -49,18 +47,16 @@ O site está atrás do servidor: 20 páginas de ferramentas, sem
 
 ## Objetivos
 
-1. Q4 2026: publicar a 0.4.0 com o que está no CHANGELOG dessa versão, incluindo
-   a correção do hang de `detect_automation_loops`.
+1. Q4 2026: publicar a 0.5.0 com o que está no CHANGELOG dessa versão.
 2. 2027: ser a ferramenta de diagnóstico que um consultor Dataverse abre
    primeiro, e o sítio por onde esses contactos chegam aos serviços da SSS.
 
 ## Agora (Q4 2026)
 
-- **E1 — Release 0.4.0.** `analyze_business_rules`, playbooks, descrições por
-  trabalho. Lista em `docs/release-checklist.md`. Sem publicar a partir do PR.
+- **E1 — Release 0.5.0.** Lista em `docs/release-checklist.md`. Sem publicar a partir do PR.
 - **E2 — `detect_automation_loops`.** Fechado: ferramenta removida.
 - **E3 — dvops-docs.** Tirar do README a secção de preços e os placeholders
-  Paddle, que já não existem na landing. Sincronizar as 21 ferramentas e o
+  Paddle, que já não existem na landing. Sincronizar as 28 ferramentas e o
   changelog. Trabalho noutro repositório.
 
 ## A seguir (Q1–Q2 2027)
@@ -96,9 +92,8 @@ O site está atrás do servidor: 20 páginas de ferramentas, sem
 
 ## Perguntas em aberto
 
-1. Quando sai a etiqueta `v0.4.0`?
-2. O repositório deve passar a chamar-se `dataverse-ops-mcp`? O "pro" deixou de
+1. O repositório deve passar a chamar-se `dataverse-ops-mcp`? O "pro" deixou de
    corresponder ao produto quando as licenças saíram.
-3. dvops-docs fica como site separado ou entra no simplesmoothsafe.com?
-4. Que métrica de sucesso conta: downloads no npm, contactos de consultoria, ou
+2. dvops-docs fica como site separado ou entra no simplesmoothsafe.com?
+3. Que métrica de sucesso conta: downloads no npm, contactos de consultoria, ou
    as duas?

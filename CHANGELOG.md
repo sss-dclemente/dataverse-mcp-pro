@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-28
+
 ### Removed
 
 - `detect_automation_loops`. No playbook or skill used it and it was banned from demos and
@@ -56,13 +58,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `find_unused_d365_apps`: managed model-driven apps that look unused, from
   solution history and row counts. No admin API.
 
-The three tools are ported from `sss-pptb` or built on it, send only `GET` requests, and
-have run against one live org.
+`check_user_access`, `audit_roles_and_sharing` and `find_unused_d365_apps` are ported from
+`sss-pptb` or built on it. Every new tool sends only `GET` requests and ran against one live org.
 
 ## [0.4.0] - 2026-12-27
 
-Prepared, not published. Tagging `v0.4.0` is a separate human step; see
-`docs/release-checklist.md`. This version includes the `detect_automation_loops`
+This version includes the `detect_automation_loops`
 deadline and size guard.
 
 ### Fixed
