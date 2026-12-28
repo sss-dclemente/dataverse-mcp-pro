@@ -15,10 +15,10 @@ nessa leitura fica dito em concreto.
 - 21 ferramentas. `analyze_business_rules` e os playbooks de consultor entram
   na 0.4.0.
 - Por publicar, a seguir à 0.4.0: `check_user_access`, `audit_roles_and_sharing`,
-  `find_unused_d365_apps` e `list_agents` (24 ferramentas, já sem `detect_automation_loops`).
-  `list_agents` ainda não correu numa org real; as outras três foram corridas numa org
-  real, com `check_user_access` igual ao Check Access da app em dois utilizadores
-  de acesso parcial. Por testar: acesso parcial por equipa ou por partilha.
+  `find_unused_d365_apps`, `list_agents` (sem `detect_automation_loops`) e, também para a
+  0.5.0, `check_solution_alm`.
+  Todas correram numa org real, com `check_user_access` igual ao Check Access da app em
+  dois utilizadores de acesso parcial. Por testar: acesso parcial por equipa ou por partilha.
 - Playbooks de consultor (Go-live / Incident / Assessment) em `docs/consultants.md`.
 - `detect_automation_loops` foi removida depois da 0.4.0: nenhum playbook nem skill
   a usava, e a causa do hang de 840 s nunca foi reproduzida.

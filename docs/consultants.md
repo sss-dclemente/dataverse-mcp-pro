@@ -314,6 +314,18 @@ export.
 
 **Done:** a list of agents to close, fix or accept, each with an owner.
 
+### 7. `check_solution_alm`
+
+Circular dependencies, components in several unmanaged solutions, upgrades staged and
+never applied, and variables without a value. Run it in development, where the
+structure can be fixed, and in production, where unmanaged solutions should not exist.
+
+**Cap:** 60 seconds, 50000 rows per read. Cycles between unmanaged solutions are
+inferred, so an empty list there is not proof. Unmanaged changes over managed
+components are not covered: use `get_solution_layers`.
+
+**Done:** a list of solutions to untangle before the next deployment.
+
 ---
 
 ## Reading empty results

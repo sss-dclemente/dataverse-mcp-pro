@@ -1,0 +1,315 @@
+[
+  {
+    "match": "RetrieveCurrentOrganization",
+    "body": {
+      "Detail": {
+        "OrganizationType": "Secondary"
+      }
+    }
+  },
+  {
+    "match": "solutions?",
+    "body": {
+      "value": [
+        {
+          "solutionid": "fd140aaf-4df4-11dd-bd17-0019b9312238",
+          "uniquename": "Default",
+          "friendlyname": "Default",
+          "version": "1.0.0.0",
+          "ismanaged": false,
+          "_parentsolutionid_value": null,
+          "publisherid": {
+            "uniquename": "DefaultPublisherorg",
+            "friendlyname": "DefaultPublisherorg"
+          }
+        },
+        {
+          "solutionid": "00000001-0000-0000-0001-00000000009b",
+          "uniquename": "Cr8a3",
+          "friendlyname": "Cr8a3",
+          "version": "1.0.0.0",
+          "ismanaged": false,
+          "_parentsolutionid_value": null,
+          "publisherid": {
+            "uniquename": "DefaultPublisherorg",
+            "friendlyname": "DefaultPublisherorg"
+          }
+        },
+        {
+          "solutionid": "00000000-0000-0000-0000-0000000000a1",
+          "uniquename": "Base",
+          "friendlyname": "Base",
+          "version": "1.0.0.0",
+          "ismanaged": true,
+          "_parentsolutionid_value": null,
+          "publisherid": {
+            "uniquename": "contoso",
+            "friendlyname": "contoso"
+          }
+        },
+        {
+          "solutionid": "00000000-0000-0000-0000-0000000000a2",
+          "uniquename": "Sales",
+          "friendlyname": "Sales",
+          "version": "1.0.0.0",
+          "ismanaged": true,
+          "_parentsolutionid_value": null,
+          "publisherid": {
+            "uniquename": "contoso",
+            "friendlyname": "contoso"
+          }
+        },
+        {
+          "solutionid": "00000000-0000-0000-0000-0000000000a3",
+          "uniquename": "Reports",
+          "friendlyname": "Reports",
+          "version": "1.0.0.0",
+          "ismanaged": true,
+          "_parentsolutionid_value": null,
+          "publisherid": {
+            "uniquename": "contoso",
+            "friendlyname": "contoso"
+          }
+        },
+        {
+          "solutionid": "00000000-0000-0000-0000-0000000000a4",
+          "uniquename": "Base_Upgrade",
+          "friendlyname": "Base_Upgrade",
+          "version": "1.0.0.0",
+          "ismanaged": true,
+          "_parentsolutionid_value": null,
+          "publisherid": {
+            "uniquename": "contoso",
+            "friendlyname": "contoso"
+          }
+        },
+        {
+          "solutionid": "00000000-0000-0000-0000-0000000000b1",
+          "uniquename": "Dev1",
+          "friendlyname": "Dev1",
+          "version": "1.0.0.0",
+          "ismanaged": false,
+          "_parentsolutionid_value": null,
+          "publisherid": {
+            "uniquename": "contoso",
+            "friendlyname": "contoso"
+          }
+        },
+        {
+          "solutionid": "00000000-0000-0000-0000-0000000000b2",
+          "uniquename": "Dev2",
+          "friendlyname": "Dev2",
+          "version": "1.0.0.0",
+          "ismanaged": false,
+          "_parentsolutionid_value": null,
+          "publisherid": {
+            "uniquename": "contoso",
+            "friendlyname": "contoso"
+          }
+        },
+        {
+          "solutionid": "00000000-0000-0000-0000-0000000000b3",
+          "uniquename": "Dev1_Patch",
+          "friendlyname": "Dev1_Patch",
+          "version": "1.0.0.0",
+          "ismanaged": false,
+          "_parentsolutionid_value": "00000000-0000-0000-0000-0000000000b1",
+          "publisherid": {
+            "uniquename": "contoso",
+            "friendlyname": "contoso"
+          }
+        },
+        {
+          "solutionid": "00000000-0000-0000-0000-0000000000c1",
+          "uniquename": "msdyn_Something",
+          "friendlyname": "msdyn_Something",
+          "version": "1.0.0.0",
+          "ismanaged": true,
+          "_parentsolutionid_value": null,
+          "publisherid": {
+            "uniquename": "microsoftdynamics",
+            "friendlyname": "microsoftdynamics"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "match": "solutioncomponents?",
+    "body": {
+      "value": [
+        {
+          "objectid": "00000000-0000-0000-0000-0000000000d1",
+          "componenttype": 1,
+          "_solutionid_value": "00000000-0000-0000-0000-0000000000b1"
+        },
+        {
+          "objectid": "00000000-0000-0000-0000-0000000000f1",
+          "componenttype": 61,
+          "_solutionid_value": "00000000-0000-0000-0000-0000000000b1"
+        },
+        {
+          "objectid": "00000000-0000-0000-0000-0000000000f1",
+          "componenttype": 61,
+          "_solutionid_value": "00000000-0000-0000-0000-0000000000b2"
+        },
+        {
+          "objectid": "00000000-0000-0000-0000-0000000000e1",
+          "componenttype": 29,
+          "_solutionid_value": "00000000-0000-0000-0000-0000000000b1"
+        },
+        {
+          "objectid": "00000000-0000-0000-0000-0000000000e1",
+          "componenttype": 29,
+          "_solutionid_value": "00000000-0000-0000-0000-0000000000b3"
+        },
+        {
+          "objectid": "00000000-0000-0000-0000-0000000000e2",
+          "componenttype": 29,
+          "_solutionid_value": "00000000-0000-0000-0000-0000000000b2"
+        },
+        {
+          "objectid": "00000000-0000-0000-0000-0000000000e2",
+          "componenttype": 29,
+          "_solutionid_value": "00000001-0000-0000-0001-00000000009b"
+        },
+        {
+          "objectid": "00000000-0000-0000-0000-0000000000e9",
+          "componenttype": 29,
+          "_solutionid_value": "00000001-0000-0000-0001-00000000009b"
+        }
+      ]
+    }
+  },
+  {
+    "match": "$filter=dependentcomponentbasesolutionid eq fd140aae-4df4-11dd-bd17-0019b9312238",
+    "body": {
+      "value": [
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-0000000000e2",
+          "dependentcomponenttype": 29,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-000000000099",
+          "requiredcomponenttype": 2,
+          "requiredcomponentparentid": "00000000-0000-0000-0000-0000000000d1",
+          "requiredcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238"
+        },
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-0000000000e1",
+          "dependentcomponenttype": 29,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-0000000000e2",
+          "requiredcomponenttype": 29,
+          "requiredcomponentparentid": null,
+          "requiredcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238"
+        },
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-0000000000e1",
+          "dependentcomponenttype": 29,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-0000000000f1",
+          "requiredcomponenttype": 61,
+          "requiredcomponentparentid": null,
+          "requiredcomponentbasesolutionid": "fd140aae-4df4-11dd-bd17-0019b9312238"
+        }
+      ]
+    }
+  },
+  {
+    "match": "dependencies?",
+    "body": {
+      "value": [
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-000000000011",
+          "dependentcomponenttype": 60,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000a2",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-000000000012",
+          "requiredcomponenttype": 1,
+          "requiredcomponentparentid": null,
+          "requiredcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000a1"
+        },
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-000000000013",
+          "dependentcomponenttype": 26,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000a2",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-000000000012",
+          "requiredcomponenttype": 1,
+          "requiredcomponentparentid": null,
+          "requiredcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000a1"
+        },
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-000000000012",
+          "dependentcomponenttype": 1,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000a1",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-000000000014",
+          "requiredcomponenttype": 61,
+          "requiredcomponentparentid": null,
+          "requiredcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000a2"
+        },
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-000000000015",
+          "dependentcomponenttype": 60,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000a3",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-000000000012",
+          "requiredcomponenttype": 1,
+          "requiredcomponentparentid": null,
+          "requiredcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000a1"
+        },
+        {
+          "dependentcomponentobjectid": "00000000-0000-0000-0000-000000000016",
+          "dependentcomponenttype": 60,
+          "dependentcomponentparentid": null,
+          "dependentcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000a1",
+          "requiredcomponentobjectid": "00000000-0000-0000-0000-000000000017",
+          "requiredcomponenttype": 1,
+          "requiredcomponentparentid": null,
+          "requiredcomponentbasesolutionid": "00000000-0000-0000-0000-0000000000c1"
+        }
+      ]
+    }
+  },
+  {
+    "match": "environmentvariabledefinitions?",
+    "body": {
+      "value": [
+        {
+          "schemaname": "new_ApiUrl",
+          "displayname": "new_ApiUrl",
+          "environmentvariabledefinition_environmentvariablevalue": []
+        },
+        {
+          "schemaname": "new_Set",
+          "displayname": "new_Set",
+          "environmentvariabledefinition_environmentvariablevalue": [
+            {
+              "environmentvariablevalueid": "00000000-0000-0000-0000-000000000071"
+            }
+          ]
+        },
+        {
+          "schemaname": "msdyn_Internal",
+          "displayname": "msdyn_Internal",
+          "environmentvariabledefinition_environmentvariablevalue": []
+        }
+      ]
+    }
+  },
+  {
+    "match": "webresourceset?",
+    "body": {
+      "value": [
+        {
+          "webresourceid": "00000000-0000-0000-0000-0000000000f1",
+          "name": "new_/main.js"
+        }
+      ]
+    }
+  }
+]
