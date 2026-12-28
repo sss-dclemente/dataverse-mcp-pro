@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "./types.js";
 import { errorEnvelope, toErrorEnvelope } from "../errors.js";
+import { isDisabledUser } from "../dataverse/paging.js";
 import {
   DataverseHttpError,
   getDefaultClient,
@@ -143,7 +144,7 @@ async function resolveOwners(
       if (typeof user.systemuserid === "string") {
         owners.set(user.systemuserid, {
           fullname: user.fullname ?? null,
-          isdisabled: user.isdisabled === true,
+          isdisabled: isDisabledUser(user),
         });
       }
     }

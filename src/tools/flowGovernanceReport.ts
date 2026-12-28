@@ -6,6 +6,7 @@ import {
   getDefaultClient,
   type DataverseClient,
 } from "../dataverse/client.js";
+import { isDisabledUser } from "../dataverse/paging.js";
 import { flowStateLabel } from "./flowDefinition.js";
 
 const DOCS_URL =
@@ -110,7 +111,7 @@ async function fetchOwners(
       if (typeof user.systemuserid !== "string") continue;
       owners.set(user.systemuserid, {
         fullname: user.fullname ?? "(unnamed user)",
-        isdisabled: typeof user.isdisabled === "boolean" ? user.isdisabled : undefined,
+        isdisabled: typeof user.isdisabled === "boolean" ? isDisabledUser(user) : undefined,
       });
     }
   }

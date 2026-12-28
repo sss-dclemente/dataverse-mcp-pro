@@ -62,6 +62,16 @@ describe("sweep", () => {
     expect(notes.filter((n: string) => n.includes("does not exist"))).toHaveLength(3);
   });
 
+  it("leaves the SYSTEM account out of disabled users", async () => {
+    const { disabledUsersWithAccess: disabled } = await run([
+      {
+        match: "systemusers?$select=systemuserid,fullname&$filter=isdisabled eq true",
+        body: { value: [{ systemuserid: "s", fullname: "SYSTEM", systemuserroles_association: [{ name: "System Administrator" }] }] },
+      },
+    ]);
+    expect(disabled).toMatchObject({ disabledUsersRead: 1, count: 0 });
+  });
+
   it("reports disabled users with roles or non-default teams only", async () => {
     const { disabledUsersWithAccess: disabled } = await run();
     expect(disabled).toMatchObject({ disabledUsersRead: 3, count: 2 });

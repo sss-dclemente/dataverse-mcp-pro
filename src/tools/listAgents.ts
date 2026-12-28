@@ -5,7 +5,7 @@ import {
   getDefaultClient,
   type DataverseClient,
 } from "../dataverse/client.js";
-import { getRows, getRowsByIds, guidKey, str, type Row } from "../dataverse/paging.js";
+import { getRows, getRowsByIds, guidKey, isDisabledUser, str, type Row } from "../dataverse/paging.js";
 import { errorEnvelope, toErrorEnvelope } from "../errors.js";
 
 const DOCS_URL =
@@ -345,7 +345,7 @@ export async function listAgents(
         owner: {
           id: ownerId,
           name: str(owner?.["fullname"]),
-          ...(owner?.["isdisabled"] === true ? { isDisabled: true } : {}),
+          ...(isDisabledUser(owner) ? { isDisabled: true } : {}),
         },
         authentication,
         access,
@@ -357,7 +357,7 @@ export async function listAgents(
             authentication,
             access,
             published: publishedOn !== null,
-            ownerDisabled: owner?.["isdisabled"] === true,
+            ownerDisabled: isDisabledUser(owner),
           },
           own,
         ),

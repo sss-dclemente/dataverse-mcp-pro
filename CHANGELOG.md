@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Tool results are compact JSON instead of indented.
 
+### Fixed
+
+- `flow_governance_report`, `check_flow_connections` and `audit_roles_and_sharing` no longer
+  report the SYSTEM account as a disabled user. It is always disabled and still runs its work.
+
 ### Added
 
 - `list_agents`: inventory of Copilot Studio agents with sign-in, access, tools and whose

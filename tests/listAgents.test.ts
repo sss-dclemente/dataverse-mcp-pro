@@ -113,6 +113,15 @@ describe("inventory", () => {
     });
   });
 
+  it("does not call an agent owned by the SYSTEM account orphaned", async () => {
+    const fixture = routes.find((r) => r.match === "systemusers?")!.body as { value: object[] };
+    const { agents, summary } = await run([
+      { match: "systemusers?", body: { value: fixture.value.map((u) => ({ ...u, fullname: "SYSTEM", isdisabled: true })) } },
+    ]);
+    expect(summary.ownerDisabled).toBe(0);
+    expect(agents[1].owner).toEqual({ id: expect.any(String), name: "SYSTEM" });
+  });
+
   it("sets truncated past maxAgents", async () => {
     const result = await run([], { maxAgents: 2 });
     expect(result).toMatchObject({ count: 2, truncated: true });

@@ -315,6 +315,7 @@ async function auditDisabledUsers(client: Pick<DataverseClient, "get">, deadline
     deadline,
   );
   const found = users.rows
+    .filter((u) => str(u["fullname"]) !== "SYSTEM") // always disabled, holds roles by design
     .map((u) => ({
       id: guidKey(u["systemuserid"]),
       name: str(u["fullname"]) ?? guidKey(u["systemuserid"]),
