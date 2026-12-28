@@ -411,4 +411,23 @@ describe("flowGovernanceReport edge cases and failures", () => {
     expect(result.hint).toBeUndefined();
     expect(result.docsUrl).toBeUndefined();
   });
+
+  it("raises nothing on platform flows owned by the SYSTEM account", async () => {
+    const owner = "eeeeeeee-0000-0000-0000-000000000001";
+    const flows = Array.from({ length: 21 }, (_, i) =>
+      makeFlow({
+        workflowid: `ffffffff-0000-0000-0000-${String(i).padStart(12, "0")}`,
+        _ownerid_value: owner,
+        ...(i === 0 ? {} : { statecode: 0, statuscode: 1, modifiedon: "2020-01-01T00:00:00Z" }),
+      }),
+    );
+    const { client, get } = makeFakeClient();
+    get.mockImplementation(async (path: string) =>
+      path === "workflows"
+        ? { value: flows }
+        : { value: [{ systemuserid: owner, fullname: "SYSTEM", isdisabled: true }] },
+    );
+    const result = (await flowGovernanceReport(client, DEFAULT_INPUT)) as Report;
+    expect(result).toMatchObject({ totalFlows: 21, draft: 20, findings: [] });
+  });
 });

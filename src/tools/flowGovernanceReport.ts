@@ -6,7 +6,7 @@ import {
   getDefaultClient,
   type DataverseClient,
 } from "../dataverse/client.js";
-import { isDisabledUser } from "../dataverse/paging.js";
+import { isDisabledUser, SYSTEM_USER } from "../dataverse/paging.js";
 import { flowStateLabel } from "./flowDefinition.js";
 
 const DOCS_URL =
@@ -236,7 +236,8 @@ export async function flowGovernanceReport(
         });
       }
 
-      if (state === "draft" && typeof raw.modifiedon === "string") {
+      // Platform flows, owned by SYSTEM, ship switched off: not abandoned, and no bus-factor risk.
+      if (state === "draft" && ownerName !== SYSTEM_USER && typeof raw.modifiedon === "string") {
         const modifiedMs = Date.parse(raw.modifiedon);
         if (Number.isFinite(modifiedMs) && modifiedMs < staleCutoffMs) {
           findings.push({
@@ -254,7 +255,7 @@ export async function flowGovernanceReport(
     }
 
     for (const row of ownerRows.values()) {
-      if (row.flows >= input.ownerConcentrationThreshold) {
+      if (row.owner !== SYSTEM_USER && row.flows >= input.ownerConcentrationThreshold) {
         findings.push({
           severity: "low",
           owner: row.owner,

@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `flow_governance_report`, `check_flow_connections` and `audit_roles_and_sharing` no longer
   report the SYSTEM account as a disabled user. It is always disabled and still runs its work.
+- `flow_governance_report` raises no stale-draft or owner-concentration finding on flows owned
+  by SYSTEM.
 
 ### Added
 
